@@ -50,29 +50,30 @@ public class Main {
         }
     }
 
-    static Repository<Long, User> createRepository() throws IOException {
-        Properties props = new Properties();
-        try (InputStream in = Main.class.getResourceAsStream("/config.properties")) {
-            props.load(in);
-        }
+    static Repository<Long, User> createRepository(Properties props) throws IOException {
+//        Properties props = new Properties();
+//        try (InputStream in = Main.class.getResourceAsStream("/config.properties")) {
+//            props.load(in);
+//        }
         return new RepositoryFactory(props).createUserRepository(new ValidatorUser());
     }
 
-    static Repository<Tuple<Long, Long>, Friendship> createRepositoryFriends() throws IOException {
-        Properties props = new Properties();
-        try (InputStream in = Main.class.getResourceAsStream("/config.properties")) {
-            props.load(in);
-        }
-        return new RepositoryFactory(props).createFriendshipRepository(new ValidatorFriendship());
+    static FriendshipDbRepository createRepositoryFriends(Properties props) throws IOException {
+//        Properties props = new Properties();
+//        try (InputStream in = Main.class.getResourceAsStream("/config.properties")) {
+//            props.load(in);
+//        }
+        return new FriendshipDbRepository(new ValidatorFriendship(), props);
     }
 
-    static void pagination(Repository<Long, User> repo) {
+    static void pagination(Repository<Long, User> repo, Properties props) {
         System.out.println("==PAGINATION==");
+
         if(!(repo instanceof PagingRepository<Long, User> pagingRepo)) {
             System.out.println("Pagination is not supported by this repository");
             return;
         }
-        int pageSize = 3;
+        int pageSize = Integer.parseInt(props.getProperty("page.size"));
         Page<User> page = pagingRepo.findAllOnPage(new Pageable(0, pageSize));
         int totalPages = (page.getTotalNumberOfElements() + pageSize - 1) / pageSize;
         for(int pageNo = 0; pageNo < totalPages; pageNo++) {
@@ -84,13 +85,13 @@ public class Main {
         }
     }
 
-    static void paginationFr(Long userId, Repository<Tuple<Long, Long>, Friendship> repoFr) {
+    static void paginationFr(Long userId, Repository<Tuple<Long, Long>, Friendship> repoFr, Properties props) {
         System.out.println("===PAGINATION=");
         if(!(repoFr instanceof FriendshipDbRepository friendshipDbRepository)) {
             System.out.println("Pagination is not supported by this repository");
             return;
         }
-        int pageSize = 3;
+        int pageSize = Integer.parseInt(props.getProperty("page.size"));
         Page<User> page = friendshipDbRepository.findFriendsOnPage(userId, new Pageable(0, pageSize));
         //Page<Friendship> page = pagingRepository.findAllOnPage(new Pageable(0, pageSize));
         int totalPages = (page.getTotalNumberOfElements() + pageSize - 1) / pageSize;
@@ -118,10 +119,12 @@ public class Main {
             try {
                 pageSize = Integer.parseInt(scanner.nextLine().trim());
                 if (pageSize <= 0) {
-                    System.out.println("Must be a positive number");
+                    throw new IllegalArgumentException("Must be a positive number");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Not a number");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
 
@@ -188,10 +191,12 @@ public class Main {
             try {
                 pageSize = Integer.parseInt(scanner.nextLine().trim());
                 if (pageSize <= 0) {
-                    System.out.println("Must be a positive number");
+                    throw new IllegalArgumentException("Must be a positive number");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Not a number");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
             }
         }
 
@@ -453,8 +458,8 @@ public class Main {
                         break;
                     case "18":
                         System.out.println("==USERS PAGING==");
-                        Repository<Long, User> repo = createRepository();
-                        pagination(repo);
+                        Repository<Long, User> repo = createRepository(prop);
+                        pagination(repo, prop);
                         break;
                     case "19":
                         //Scanner scanner1 = new Scanner(System.in);
@@ -464,12 +469,12 @@ public class Main {
                         Long userId = userIdString.equals("") ? null : Long.parseLong(userIdString);
 
                         System.out.println("==FRIENDS OF USER PAGING==");
-                        Repository<Tuple<Long, Long>, Friendship> repoFr = createRepositoryFriends();
-                        paginationFr(userId, repoFr);
+                        Repository<Tuple<Long, Long>, Friendship> repoFr = createRepositoryFriends(prop);
+                        paginationFr(userId, repoFr, prop);
                         break;
                     case "20":
                         System.out.println("==INTERACTIVE PAGING FOR USERS==");
-                        Repository<Long, User> repoInteractive = createRepository();
+                        Repository<Long, User> repoInteractive = createRepository(prop);
                         //Repository<Long, User> repo = createRepository();
                         //TODO - de vazut functia interactivePagingUsers()
                         interactivePaginationUsers(repoInteractive, scanner);
@@ -480,7 +485,7 @@ public class Main {
                         System.out.println("User id: ");
                         String userIdString2 = scanner.nextLine();
                         Long userId2 = userIdString2.equals("") ? null : Long.parseLong(userIdString2);
-                        Repository<Tuple<Long, Long>, Friendship> repoFrInteractive = createRepositoryFriends();
+                        FriendshipDbRepository repoFrInteractive = createRepositoryFriends(prop);
                         //TODO - de vazut functia interactivePagingFriends()
                         interactivePaginationFriends(repoFrInteractive, scanner, userId2);
                         break;
