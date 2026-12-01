@@ -51,14 +51,14 @@ public class NetworkFormController {
                     ? service.addUser(firstName, lastName)
                     : service.updateUser(user.getId(), firstName, lastName);
         } catch (ValidationException e) {
-            showAlert(Alert.AlertType.ERROR, "Invalid movie", String.join("\n", e.getMessage().split(";")));
+            showAlert(Alert.AlertType.ERROR, "Invalid user", String.join("\n", e.getMessage().split(";")));
             return;
         } catch (RuntimeException e) {
-            showAlert(Alert.AlertType.ERROR, "Save failed", "Error while saving the movie: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Save failed", "Error while saving the users: " + e.getMessage());
             return;
         }
         saved = true;
-        showAlert(Alert.AlertType.INFORMATION, user == null ? "Movie saved" : "Movie updated",
+        showAlert(Alert.AlertType.INFORMATION, user == null ? "User saved" : "User updated",
                 "\"" + result.getFirstName() + "\" was " + (user == null ? "saved" : "updated")
                         + " (id " + result.getId() + ").");
         close();

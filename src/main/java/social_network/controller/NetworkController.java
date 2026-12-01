@@ -23,9 +23,9 @@ public class NetworkController {
 
     @FXML private TableView<User> userTable;
     @FXML private TableColumn<User, Long> idColumn;
-    @FXML private TableColumn<User, String> firstNameColumn;
-    @FXML private TableColumn<User, String> titleColumn;
+    //@FXML private TableColumn<User, String> titleColumn;
     @FXML private TableColumn<User, String> lastNameColumn;
+    @FXML private TableColumn<User, String> firstNameColumn;
     @FXML private Button previousButton;
     @FXML private Button nextButton;
     @FXML private Label pageLabel;
@@ -43,8 +43,8 @@ public class NetworkController {
     @FXML
     private void initialize() {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        firstNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
-        lastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
+        firstNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
+        lastNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
         var noSelection = userTable.getSelectionModel().selectedItemProperty().isNull();
         // TODO 5: bind the disable property of updateButton and deleteButton to noSelection
         //  (the buttons must be disabled while no movie is selected)
@@ -160,7 +160,7 @@ public class NetworkController {
                 nextButton.setDisable(false);
             }
         } catch (RuntimeException e) {
-            Alerts.error(userTable, "Database error", "Error while loading movies: " + e.getMessage());
+            Alerts.error(userTable, "Database error", "Error while loading users: " + e.getMessage());
         }
         // TODO 3: show "Page x / y" in pageLabel (pageNumber starts at 0),
         //  disable previousButton on the first page and nextButton on the last page
