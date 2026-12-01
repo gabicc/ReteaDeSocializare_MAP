@@ -35,6 +35,6 @@ public class UserFileRepository extends AbstractFileRepository<Long, User> {
      */
     @Override
     protected String createEntityAsString(User u) {
-        return u.getId() + ";" + u.getFirstName() + ";" + u.getLastname();
+        return u.getId() + ";" + u.getFirstName() + ";" + u.getLastName();
     }
 }

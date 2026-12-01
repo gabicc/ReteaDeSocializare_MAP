@@ -18,7 +18,7 @@ public class User extends Entity<Long> implements Comparable<User>{
         this.firstname = prenume;
     }
 
-    public String getLastname() {
+    public String getLastName() {
         return lastname;
     }
 

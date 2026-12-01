@@ -6,13 +6,18 @@
  */
 
 plugins {
-    // Apply the application plugin to add support for building a CLI application in Java.
-    application
+    id("java")
+    id("application")
+    id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 repositories {
-    // Use Maven Central for resolving dependencies.
     mavenCentral()
+}
+
+javafx {
+    version = "21.0.5"
+    modules = listOf("javafx.controls", "javafx.fxml")
 }
 
 dependencies {
@@ -23,6 +28,11 @@ dependencies {
     implementation(libs.guava)
     implementation("org.postgresql:postgresql:42.7.14")
 }
+
+application {
+    mainClass.set("social_network.console.Main")
+}
+
 
 // Apply a specific Java toolchain to ease working on different environments.
 java {

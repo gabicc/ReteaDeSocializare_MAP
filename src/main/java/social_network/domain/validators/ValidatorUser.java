@@ -22,7 +22,7 @@ public class ValidatorUser implements Validator<User>{
         };
 
         private final Validator<User> lastNameValidator = user -> {
-            if (user.getLastname() == null || user.getLastname().isEmpty()) {
+            if (user.getLastName() == null || user.getLastName().isEmpty()) {
                 throw new IllegalArgumentException(
                         "Last name cannot be null or empty");
             }

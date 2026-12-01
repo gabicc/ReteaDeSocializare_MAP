@@ -92,7 +92,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
         try{
             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, entity.getFirstName());
-            statement.setString(2, entity.getLastname());
+            statement.setString(2, entity.getLastName());
 
             statement.executeUpdate();
 
@@ -145,7 +145,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
         try{
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, entity.getFirstName());
-            statement.setString(2, entity.getLastname());
+            statement.setString(2, entity.getLastName());
             statement.setLong(3, entity.getId());
             return statement.executeUpdate() == 0 ? Optional.of(entity) : Optional.empty();
         } catch (SQLException e) {
@@ -200,8 +200,8 @@ public class UserDbRepository implements PagingRepository<Long, User> {
     // ORDER BY cannot use "?" parameters, so the column name is taken only from this whitelist
     // (never concatenate user input directly into SQL -> SQL injection).
     private static final Map<String, String> SORT_COLUMNS = Map.of(
-            "first_name", "prenume",
-            "last_name", "nume"
+            "first_name", "first_name",
+            "last_name", "last_name"
     );
 
     @Override

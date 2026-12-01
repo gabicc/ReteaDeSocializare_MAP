@@ -334,7 +334,7 @@ public class Main {
                         Iterable<User> users = main.network.getAllUsers();
                         System.out.println("Users:");
                         for (User user : users) {
-                            System.out.println("ID: " + user.getId() + ", Name: " + user.getFirstName() + " " + user.getLastname());
+                            System.out.println("ID: " + user.getId() + ", Name: " + user.getFirstName() + " " + user.getLastName());
                         }
                         break;
                     case "7":

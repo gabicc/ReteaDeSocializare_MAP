@@ -13,7 +13,7 @@ public final class UserCriteria {
     }
 
     public static Predicate<User> areNumele(String name) {
-        return user -> user.getLastname().equals(name);
+        return user -> user.getLastName().equals(name);
     }
 
 //    public static Predicate<User> areCelPutinPrieteni(int n) {
