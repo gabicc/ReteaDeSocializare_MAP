@@ -76,7 +76,6 @@ public class UserDbRepository implements PagingRepository<Long, User> {
         } catch (SQLException e) {
             throw new RepoException("Eroare la citirea userilor (findAll)", e.getCause());
         }
-        //return null;
     }
 
     @Override
