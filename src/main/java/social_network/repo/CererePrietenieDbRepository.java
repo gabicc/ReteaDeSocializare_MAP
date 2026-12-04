@@ -18,20 +18,16 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
     private Connection connection;
     private Properties props;
 
-    public CererePrietenieDbRepository(Validator<CererePrietenie> val, Connection connection, Properties props) {
+    public CererePrietenieDbRepository(Validator<CererePrietenie> val, Properties props) {
         this.val = val;
         this.props = props;
         try {
-            connection = DriverManager.getConnection(
-//                    "jdbc:postgresql://localhost:5432/socialnetwork",
+            this.connection = DriverManager.getConnection(
                     props.getProperty("db.url"),
                     props.getProperty("db.user"),
                     props.getProperty("db.password")
-//                    "postgres",
-//                    "postgres"
             );
         } catch (SQLException e) {
-            //e.printStackTrace();
             throw new ApplicationFailureException("Unable to connect to database", e);
         }
     }
@@ -81,17 +77,15 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         if(entity == null) {
             throw new IllegalArgumentException("Entity nu poate fi null");
         }
-        if(entity.getFrom() == entity.getTo()) {
+        if(entity.getFrom().equals(entity.getTo())) {
             throw new IllegalArgumentException("Cererea de prietenie nu poate fi trimisa de un utilizator catre el insusi");
         }
-        if(entity.getStatus() == StatusEnum.PENDING) {
-            throw new IllegalArgumentException("Cererea de prietenie nu poate fi in starea PENDING");
+        if(entity.getStatus() != StatusEnum.PENDING) {
+            throw new IllegalArgumentException("Cererea de prietenie noua trebuie sa fie in starea PENDING");
         }
-        if(entity.getStatus() != StatusEnum.APPROVED) {
-            throw new IllegalArgumentException("Pritenia nu se poate salva daca nu e APPROVED");
-        }
+
         val.validate(entity);
-        String sql = "INSERT INTO friend_requests (from_id, to_id, status, date) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO friend_requests (from_id, to_id, status, date) VALUES (?, ?, ?, ?) RETURNING id";
         try{
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setLong(1, entity.getFrom());
@@ -99,18 +93,15 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
             statement.setString(3, entity.getStatus().toString());
             statement.setTimestamp(4, Timestamp.valueOf(entity.getDate()));
 
-            statement.executeUpdate();
-
-            ResultSet resSet = statement.executeQuery();
-            if(!resSet.next()) {
-                throw new IllegalArgumentException("Nu s-a gasit id");
-            }
-            else{
-                entity.setId(resSet.getLong(1));
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    throw new RepoException("Nu s-a întors ID-ul cererii salvate");
+                }
+                entity.setId(result.getLong("id"));
             }
             return Optional.empty();
         } catch (SQLException e) {
-            throw new RepoException("Eroare la adaugare cerere" + e.getCause());
+            throw new RepoException("Eroare la adaugare cerere" + e.getMessage(), e);
         }
     }
 
@@ -146,10 +137,31 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
             statement.setLong(2, entity.getTo());
             statement.setString(3, entity.getStatus().toString());
             statement.setTimestamp(4, Timestamp.valueOf(entity.getDate()));
+            statement.setLong(5, entity.getId());
 
             return statement.executeUpdate() == 0 ? Optional.of(entity) : Optional.empty();
         } catch (SQLException e) {
             throw new RepoException("Eroare la update cerere" + e.getCause());
+        }
+    }
+
+    public List<CererePrietenie> findPendingFor(Long userId) {
+        String sql = "SELECT id, from_id, to_id, status, date " +
+                "FROM friend_requests " +
+                "WHERE to_id = ? AND status = 'PENDING' " +
+                "ORDER BY date";
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setLong(1, userId);
+            try(ResultSet resSet = statement.executeQuery()) {
+                List<CererePrietenie> requests = new ArrayList<>();
+                while(resSet.next()){
+                    requests.add(fromRow(resSet));
+                }
+                return requests;
+            }
+        } catch (SQLException e) {
+            throw new RepoException("Eroare la citirea cererilor primite" + e);
         }
     }
 }

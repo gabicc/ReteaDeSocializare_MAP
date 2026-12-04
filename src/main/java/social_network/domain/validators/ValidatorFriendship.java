@@ -26,16 +26,4 @@ public class ValidatorFriendship implements Validator<Friendship> {
     public void validate(Friendship entity) {
         validator.validate(entity);
     }
-//    @Override
-//    public void validate(Friendship entity) {
-//        if (entity.getId1() == null || entity.getId2() == null) {
-//            throw new IllegalArgumentException("Friendship ID cannot be null");
-//        }
-//        if (entity.getId1().equals(entity.getId2())) {
-//            throw new IllegalArgumentException("Friendship cannot be between the same user");
-//        }
-//        if(entity.getDate() == null || entity.getDate().isAfter(java.time.LocalDateTime.now())) {
-//            throw new IllegalArgumentException("Friendship date cannot be null or in the future");
-//        }
-//    }
 }

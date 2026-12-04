@@ -14,34 +14,94 @@
             <padding><Insets bottom="16"/></padding>
             <Label text="User Management" styleClass="title"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <!-- <Button text="+ Add movie" styleClass="primary" onAction="#onAdd"/> -->
+             <Button text="+ Add user" styleClass="primary" onAction="#onAdd"/>
             <Button fx:id="updateButton" text="Edit" onAction="#onUpdate"/>
 <!--            <Button fx:id="deleteButton" text="Delete" styleClass="danger" onAction="#onDelete"/>-->
         </HBox>
     </top>
     <center>
-        <TableView fx:id="userTable">
-            <placeholder><Label text="No movies yet"/></placeholder>
-            <columns>
-                <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="50"/>
-                <TableColumn sortable="false" fx:id="firstNameColumn" text="FIRST NAME" prefWidth="220"/>
-                <TableColumn sortable="false" fx:id="lastNameColumn" text="LAST NAME" prefWidth="180"/>
-            </columns>
-            <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-            </columnResizePolicy>
-        </TableView>
+<!--        <TableView fx:id="userTable">-->
+<!--            <placeholder><Label text="No users yet"/></placeholder>-->
+<!--            <columns>-->
+<!--                <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="50"/>-->
+<!--                <TableColumn sortable="false" fx:id="firstNameColumn" text="FIRST NAME" prefWidth="220"/>-->
+<!--                <TableColumn sortable="false" fx:id="lastNameColumn" text="LAST NAME" prefWidth="180"/>-->
+<!--            </columns>-->
+<!--            <columnResizePolicy>-->
+<!--                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>-->
+<!--            </columnResizePolicy>-->
+<!--        </TableView>-->
+        <VBox spacing="10">
+            <TableView fx:id="userTable" prefHeight="220">
+                <placeholder><Label text="No users yet"/></placeholder>
+                <columns>
+                    <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="60"/>
+                    <TableColumn sortable="false" fx:id="firstNameColumn" text="FIRST NAME"/>
+                    <TableColumn sortable="false" fx:id="lastNameColumn" text="LAST NAME"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="previousButton" text="‹ Previous" onAction="#onPrevious"/>
+                <Label fx:id="pageLabel" styleClass="muted"/>
+                <Button fx:id="nextButton" text="Next ›" onAction="#onNext"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="Sort by" styleClass="muted"/>
+                <ComboBox fx:id="sortFieldBox" onAction="#onSortChanged"/>
+                <ComboBox fx:id="sortDirectionBox" onAction="#onSortChanged"/>
+            </HBox>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label fx:id="currentUserLabel" text="Selectează un utilizator"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <ComboBox fx:id="inviteeBox" promptText="Destinatar"/>
+                <Button text="Trimite invitație" onAction="#onSendRequest"/>
+            </HBox>
+
+            <TabPane prefHeight="240">
+                <Tab text="Prieteni" closable="false">
+                    <VBox spacing="6">
+                        <TableView fx:id="friendsTable">
+                            <columns>
+                                <TableColumn fx:id="friendIdColumn" text="ID"/>
+                                <TableColumn fx:id="friendFirstNameColumn" text="FIRST NAME"/>
+                                <TableColumn fx:id="friendLastNameColumn" text="LAST NAME"/>
+                            </columns>
+                        </TableView>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Button fx:id="friendsPreviousButton" text="‹ Previous"
+                                    onAction="#onFriendsPrevious"/>
+                            <Label fx:id="friendsPageLabel"/>
+                            <Button fx:id="friendsNextButton" text="Next ›"
+                                    onAction="#onFriendsNext"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+
+                <Tab text="Cereri primite" closable="false">
+                    <VBox spacing="6">
+                        <TableView fx:id="requestsTable">
+                            <columns>
+                                <TableColumn fx:id="requestFromColumn" text="FROM USER ID"/>
+                                <TableColumn fx:id="requestDateColumn" text="DATE"/>
+                            </columns>
+                        </TableView>
+                        <HBox spacing="8">
+                            <Button text="Acceptă" onAction="#onAcceptRequest"/>
+                            <Button text="Respinge" onAction="#onRejectRequest"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+            </TabPane>
+        </VBox>
     </center>
-    <bottom>
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <padding><Insets top="16"/></padding>
-            <Button fx:id="previousButton" text="‹ Previous" onAction="#onPrevious"/>
-            <Label fx:id="pageLabel" styleClass="muted"/>
-            <Button fx:id="nextButton" text="Next ›" onAction="#onNext"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Sort by" styleClass="muted"/>
-            <ComboBox fx:id="sortFieldBox" onAction="#onSortChanged"/>
-            <ComboBox fx:id="sortDirectionBox" onAction="#onSortChanged"/>
-        </HBox>
-    </bottom>
+<!--    <bottom>-->
+<!--        <HBox spacing="10" alignment="CENTER_LEFT">-->
+<!--            <padding><Insets top="16"/></padding>-->
+<!--            -->
+<!--            -->
+<!--        </HBox>-->
+<!--    </bottom>-->
 </BorderPane>

@@ -1,6 +1,7 @@
 package social_network.controller;
 
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -8,8 +9,11 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
+import social_network.domain.CererePrietenie;
 import social_network.domain.User;
+import social_network.events.SocialEvent;
+import social_network.exceptions.RepoException;
+import social_network.observable.SocialObserver;
 import social_network.repo.util.Page;
 import social_network.repo.util.Sort;
 import social_network.service.NetworkService;
@@ -17,13 +21,18 @@ import social_network.service.NetworkService;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public class NetworkController {
+public class NetworkController extends SocialObserver {
+    private final ObservableList<User> friends = FXCollections.observableArrayList();
+    private final ObservableList<CererePrietenie> incomingRequests =
+            FXCollections.observableArrayList();
+
     private static final int PAGE_SIZE = 3;
+    private final ObservableList<User> users = FXCollections.observableArrayList();
 
     @FXML private TableView<User> userTable;
     @FXML private TableColumn<User, Long> idColumn;
-    //@FXML private TableColumn<User, String> titleColumn;
     @FXML private TableColumn<User, String> lastNameColumn;
     @FXML private TableColumn<User, String> firstNameColumn;
     @FXML private Button previousButton;
@@ -33,8 +42,25 @@ public class NetworkController {
     @FXML private Button deleteButton;
     @FXML private ComboBox<String> sortFieldBox;
     @FXML private ComboBox<String> sortDirectionBox;
-//    @FXML private ComboBox<String> sortFieldBox;
-//    @FXML private ComboBox<String> sortDirectionBox;
+
+    @FXML private TableView<User> friendsTable;
+    @FXML private TableColumn<User, Long> friendIdColumn;
+    @FXML private TableColumn<User, String> friendFirstNameColumn;
+    @FXML private TableColumn<User, String> friendLastNameColumn;
+
+    @FXML private TableView<CererePrietenie> requestsTable;
+    @FXML private TableColumn<CererePrietenie, Long> requestFromColumn;
+    @FXML private TableColumn<CererePrietenie, Object> requestDateColumn;
+
+    @FXML private ComboBox<User> inviteeBox;
+    @FXML private Label currentUserLabel;
+    @FXML private Label friendsPageLabel;
+    @FXML private Button friendsPreviousButton;
+    @FXML private Button friendsNextButton;
+
+    private Long currentUserId;
+    private int friendsPageNumber;
+    private int friendsTotalPages = 1;
 
     private NetworkService service;
     private int pageNumber = 0;
@@ -45,6 +71,24 @@ public class NetworkController {
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         firstNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
         lastNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
+
+        friendsTable.setItems(friends);
+        friendIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        friendFirstNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
+        friendLastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
+
+        requestsTable.setItems(incomingRequests);
+        requestFromColumn.setCellValueFactory(new PropertyValueFactory<>("from"));
+        requestDateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+
+        userTable.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldUser, selectedUser) -> {
+                    currentUserId = selectedUser == null ? null : selectedUser.getId();
+                    friendsPageNumber = 0;
+                    loadRelationships();
+                });
+
+        userTable.setItems(users);
         var noSelection = userTable.getSelectionModel().selectedItemProperty().isNull();
         // TODO 5: bind the disable property of updateButton and deleteButton to noSelection
         //  (the buttons must be disabled while no movie is selected)
@@ -57,6 +101,124 @@ public class NetworkController {
         sortDirectionBox.getItems().setAll("Ascending", "Descending");
         sortDirectionBox.setValue("Ascending");
         sortDirectionBox.disableProperty().bind(sortFieldBox.valueProperty().isEqualTo("id"));
+    }
+
+    private void loadRelationships() {
+        if (service == null || currentUserId == null) {
+            currentUserLabel.setText("Selectează un utilizator");
+            friends.clear();
+            incomingRequests.clear();
+            inviteeBox.getItems().clear();
+            friendsPageLabel.setText("Page 0 / 0");
+            friendsPreviousButton.setDisable(true);
+            friendsNextButton.setDisable(true);
+            return;
+        }
+
+        try {
+            User currentUser = users.stream()
+                    .filter(user -> Objects.equals(user.getId(), currentUserId))
+                    .findFirst()
+                    .orElse(null);
+
+            currentUserLabel.setText(currentUser == null
+                    ? "Utilizator selectat"
+                    : "Utilizator curent: " + currentUser.getFirstName()
+                    + " " + currentUser.getLastName());
+
+            Page<User> page = service.getFriendsOnPage(
+                    currentUserId, friendsPageNumber, PAGE_SIZE);
+            friendsTotalPages = Math.max(
+                    1, (page.getTotalNumberOfElements() + PAGE_SIZE - 1) / PAGE_SIZE);
+
+            List<User> pageFriends = new ArrayList<>();
+            page.getElementsOnPage().forEach(pageFriends::add);
+            friends.setAll(pageFriends);
+
+            if (friendsPageNumber >= friendsTotalPages) {
+                friendsPageNumber = friendsTotalPages - 1;
+                loadRelationships();
+                return;
+            }
+
+            friendsPageLabel.setText(
+                    "Page " + (friendsPageNumber + 1) + " / " + friendsTotalPages);
+            friendsPreviousButton.setDisable(friendsPageNumber == 0);
+            friendsNextButton.setDisable(friendsPageNumber >= friendsTotalPages - 1);
+
+            incomingRequests.setAll(service.getIncomingRequests(currentUserId));
+
+            List<User> possibleInvitees = service.getAllUsers().stream()
+                    .filter(user -> !Objects.equals(user.getId(), currentUserId))
+                    .toList();
+            inviteeBox.getItems().setAll(possibleInvitees);
+        } catch (RepoException e) {
+            Alerts.error(userTable, "Eroare repository", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            Alerts.error(userTable, "Date invalide", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onFriendsPrevious() {
+        if (friendsPageNumber > 0) {
+            friendsPageNumber--;
+            loadRelationships();
+        }
+    }
+
+    @FXML
+    private void onFriendsNext() {
+        if (friendsPageNumber < friendsTotalPages - 1) {
+            friendsPageNumber++;
+            loadRelationships();
+        }
+    }
+
+    @FXML
+    private void onSendRequest() {
+        User invitee = inviteeBox.getValue();
+        if (currentUserId == null || invitee == null) {
+            Alerts.error(userTable, "Invitație", "Selectează utilizatorul curent și destinatarul.");
+            return;
+        }
+
+        try {
+            service.sendFriendRequest(currentUserId, invitee.getId());
+            Alerts.info(userTable, "Invitație trimisă", "Cererea a fost salvată.");
+        } catch (RepoException e) {
+            Alerts.error(userTable, "Eroare repository", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            Alerts.error(userTable, "Cerere invalidă", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onAcceptRequest() {
+        respondToSelectedRequest(true);
+    }
+
+    @FXML
+    private void onRejectRequest() {
+        respondToSelectedRequest(false);
+    }
+
+    private void respondToSelectedRequest(boolean accepted) {
+        CererePrietenie request =
+                requestsTable.getSelectionModel().getSelectedItem();
+
+        if (request == null || currentUserId == null) {
+            Alerts.error(userTable, "Cerere", "Selectează o cerere primită.");
+            return;
+        }
+
+        try {
+            service.respondToRequest(request.getId(), currentUserId, accepted);
+        } catch (RepoException e) {
+            Alerts.error(userTable, "Eroare repository", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            Alerts.error(userTable, "Date invalide", e.getMessage());
+        }
     }
 
     @FXML
@@ -78,7 +240,12 @@ public class NetworkController {
     }
 
     public void setService(NetworkService service) {
+        if(this.service != null) {
+            this.service.removeObserver(this);
+        }
+
         this.service = service;
+        this.service.addObserver(this);
         loadPage();
     }
 
@@ -104,13 +271,17 @@ public class NetworkController {
 
     @FXML
     private void onAdd() {
-        openForm(null, "Add movie");
+        openForm(null, "Add user");
     }
 
     @FXML
     private void onUpdate() {
         // TODO 6: get the selected movie from movieTable and, if there is one,
         //  open the form with it (see onAdd() and openForm())
+        User newUser = userTable.getSelectionModel().getSelectedItem();
+        if(newUser != null) {
+            openForm(newUser, "update user");
+        }
     }
 
     private void openForm(User user, String title) {
@@ -127,8 +298,8 @@ public class NetworkController {
             dialog.setTitle(title);
             dialog.setResizable(false);
             dialog.showAndWait();
-            if (controller.isSaved())
-                loadPage();
+//            if (controller.isSaved())
+//                loadPage();
         } catch (IOException e) {
             Alerts.error(userTable, "Error", "Cannot open the form: " + e.getMessage());
         }
@@ -142,9 +313,23 @@ public class NetworkController {
                 pageNumber = totalPages - 1;
                 page = fetchPage();
             }
-            List<User> users = new ArrayList<>();
-            page.getElementsOnPage().forEach(users::add);
-            userTable.setItems(FXCollections.observableList(users));
+            List<User> usersFromPage = new ArrayList<>();
+            page.getElementsOnPage().forEach(usersFromPage::add);
+
+            Long selectedId = currentUserId;
+            users.setAll(usersFromPage);
+
+            User selection = users.stream()
+                    .filter(user -> Objects.equals(user.getId(), selectedId))
+                    .findFirst()
+                    .orElse(users.isEmpty() ? null : users.get(0));
+
+            if (selection != null) {
+                userTable.getSelectionModel().select(selection);
+            } else {
+                currentUserId = null;
+                loadRelationships();
+            }
 
             pageLabel.setText("Page " + (pageNumber + 1) + " / " + totalPages);
             if(pageNumber == 0)
@@ -159,11 +344,18 @@ public class NetworkController {
             else{
                 nextButton.setDisable(false);
             }
-        } catch (RuntimeException e) {
-            Alerts.error(userTable, "Database error", "Error while loading users: " + e.getMessage());
+        } catch (RepoException e) {
+            Alerts.error(userTable, "Eroare repository", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            Alerts.error(userTable, "Date invalide", e.getMessage());
         }
         // TODO 3: show "Page x / y" in pageLabel (pageNumber starts at 0),
         //  disable previousButton on the first page and nextButton on the last page
     }
 
+    @Override
+    public void notify(SocialEvent<?> event) {
+        loadPage();
+        loadRelationships();
+    }
 }

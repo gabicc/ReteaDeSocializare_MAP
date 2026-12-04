@@ -192,7 +192,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
             }
             return new Page<>(usersOnPage, totalNumberOfUsers);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RepoException("Eroare la încărcarea userilor", e);
         }
     }
 
@@ -213,7 +213,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
 
         String sql = "SELECT id, first_name, last_name FROM users ORDER BY " +
                 column + (sort.ascending() ? " ASC " : " DESC ") + "LIMIT ? OFFSET ?";
-        try(connection) {
+        try{//(connection) {
             int totalNumberOfUsers = count(connection);
             List<User> usersOnPage = new ArrayList<>();
             try(PreparedStatement statement = connection.prepareStatement(sql)){

@@ -31,4 +31,8 @@ public class CererePrietenie extends Entity<Long>{
     public LocalDateTime getDate() {
         return this.date;
     }
+
+    public void setStatus(StatusEnum newStatus) {
+        this.status = newStatus;
+    }
 }

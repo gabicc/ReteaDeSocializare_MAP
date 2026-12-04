@@ -5,6 +5,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import social_network.domain.User;
+import social_network.exceptions.RepoException;
 import social_network.exceptions.ValidationException;
 import social_network.service.NetworkService;
 
@@ -21,6 +22,10 @@ public class NetworkFormController {
     private boolean saved = false;
 
     public void setService(NetworkService service, User user) {
+        if(user != null) {
+            firstNameField.setText(user.getFirstName());
+            lastNameField.setText(user.getLastName());
+        }
         this.service = service;
         this.user = user;
         if (user != null) {
@@ -35,14 +40,6 @@ public class NetworkFormController {
 
     @FXML
     private void onSave() {
-//        int year, duration;
-//        try {
-//            year = Integer.parseInt(yearField.getText().trim());
-//            duration = Integer.parseInt(durationField.getText().trim());
-//        } catch (NumberFormatException e) {
-//            showAlert(Alert.AlertType.ERROR, "Invalid movie", "Year and duration must be numbers.");
-//            return;
-//        }
         String firstName = firstNameField.getText().trim();
         String lastName = lastNameField.getText().trim();
         User result;
@@ -53,8 +50,11 @@ public class NetworkFormController {
         } catch (ValidationException e) {
             showAlert(Alert.AlertType.ERROR, "Invalid user", String.join("\n", e.getMessage().split(";")));
             return;
-        } catch (RuntimeException e) {
-            showAlert(Alert.AlertType.ERROR, "Save failed", "Error while saving the users: " + e.getMessage());
+        } catch (RepoException e) {
+            showAlert(Alert.AlertType.ERROR, "Eroare repository", e.getMessage());
+            return;
+        } catch (IllegalArgumentException e) {
+            showAlert(Alert.AlertType.ERROR, "Date invalide", e.getMessage());
             return;
         }
         saved = true;

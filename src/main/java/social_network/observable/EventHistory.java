@@ -1,6 +1,5 @@
 package social_network.observable;
 
-import com.sun.source.doctree.EscapeTree;
 import social_network.events.*;
 
 import java.time.Instant;

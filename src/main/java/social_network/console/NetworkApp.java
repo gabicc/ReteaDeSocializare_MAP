@@ -6,13 +6,14 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import social_network.controller.NetworkController;
+import social_network.domain.CererePrietenie;
+import social_network.domain.Friendship;
 import social_network.domain.User;
 import social_network.domain.validators.Validator;
+import social_network.domain.validators.ValidatorFriendship;
+import social_network.domain.validators.ValidatorRequest;
 import social_network.domain.validators.ValidatorUser;
-import social_network.repo.Network;
-import social_network.repo.PagingRepository;
-import social_network.repo.Repository;
-import social_network.repo.RepositoryFactory;
+import social_network.repo.*;
 import social_network.service.NetworkService;
 
 import java.io.IOException;
@@ -20,12 +21,30 @@ import java.io.InputStream;
 import java.util.Properties;
 
 public class NetworkApp extends Application{
+    private static Properties loadProperties() throws IOException{
+        Properties props = new Properties();
+        try(InputStream in = NetworkApp.class.getResourceAsStream("/config.properties")) {
+            if(in == null) {
+                throw new IOException("Nu s-a gasit config.properties");
+            }
+            props.load(in);
+        }
+        return props;
+    }
+
     @Override
     public void start(Stage stage) throws Exception {
         FXMLLoader loader = new FXMLLoader(NetworkApp.class.getResource("/retea_socializare/network-view.fxml")); // !!!
         stage.setScene(new Scene(loader.load()));
         NetworkController controller = loader.getController();
-        controller.setService(new NetworkService(createRepository(), new ValidatorUser()));
+        Properties props = loadProperties();
+        RepositoryFactory factory = new RepositoryFactory(props);
+
+        CererePrietenieDbRepository requestRepo = factory.createFriendRequestRepository(new ValidatorRequest());
+        FriendshipDbRepository friendshipRepo = factory.createFriendshipDbRepository(new ValidatorFriendship());
+
+        NetworkService service = new NetworkService(requestRepo, friendshipRepo, createRepository(), new ValidatorUser());
+        controller.setService(service);
         stage.setTitle("SocialNetwork");
 //        stage.getIcons().add(new ImageMovieValidator(NetworkApp.class.getResourceAsStream("cinema-logo.png")));
         stage.show();

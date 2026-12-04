@@ -30,9 +30,9 @@ dependencies {
 }
 
 application {
-    mainClass.set("social_network.console.Main")
+    mainModule.set("social_network")
+    mainClass.set("social_network.console.MainNetworkApp")
 }
-
 
 // Apply a specific Java toolchain to ease working on different environments.
 java {
@@ -41,7 +41,4 @@ java {
     }
 }
 
-application {
-    // Define the main class for the application.
-    mainClass = "org.example.App"
-}
+

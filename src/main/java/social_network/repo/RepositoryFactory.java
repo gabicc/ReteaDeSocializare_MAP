@@ -77,4 +77,20 @@ public class RepositoryFactory {
             throw new UnsupportedOperationException("This repo type doesn't exist: " + repoType);
         }
     }
+
+    public FriendshipDbRepository createFriendshipDbRepository(Validator<Friendship> validator) {
+        if(!"DATABASE".equals(repoType)) {
+            throw new UnsupportedOperationException("Friend pagination requires repo type = DATABASE");
+        }
+        return new FriendshipDbRepository(validator, props);
+    }
+
+    public CererePrietenieDbRepository createFriendRequestRepository(
+            Validator<CererePrietenie> validator) {
+        if (!"DATABASE".equals(repoType)) {
+            throw new UnsupportedOperationException(
+                    "Friend requests require repository.type=DATABASE");
+        }
+        return new CererePrietenieDbRepository(validator, props);
+    }
 }
