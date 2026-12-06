@@ -2,6 +2,7 @@ package social_network.controller;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -281,6 +282,15 @@ public class NetworkController extends SocialObserver {
         User newUser = userTable.getSelectionModel().getSelectedItem();
         if(newUser != null) {
             openForm(newUser, "update user");
+        }
+    }
+
+    @FXML
+    public void onDelete(ActionEvent actionEvent) {
+        User user = userTable.getSelectionModel().getSelectedItem();
+        if (user != null) {
+            service.deleteUser(user.getId());
+            //loadPage();
         }
     }
 

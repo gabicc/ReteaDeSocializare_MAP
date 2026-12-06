@@ -3,17 +3,16 @@ package social_network.console;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import social_network.controller.NetworkController;
-import social_network.domain.CererePrietenie;
-import social_network.domain.Friendship;
 import social_network.domain.User;
-import social_network.domain.validators.Validator;
 import social_network.domain.validators.ValidatorFriendship;
 import social_network.domain.validators.ValidatorRequest;
 import social_network.domain.validators.ValidatorUser;
-import social_network.repo.*;
+import social_network.repo.CererePrietenieDbRepository;
+import social_network.repo.FriendshipDbRepository;
+import social_network.repo.PagingRepository;
+import social_network.repo.RepositoryFactory;
 import social_network.service.NetworkService;
 
 import java.io.IOException;
@@ -42,23 +41,25 @@ public class NetworkApp extends Application{
 
         CererePrietenieDbRepository requestRepo = factory.createFriendRequestRepository(new ValidatorRequest());
         FriendshipDbRepository friendshipRepo = factory.createFriendshipDbRepository(new ValidatorFriendship());
+        PagingRepository<Long, User> userRepo = (PagingRepository<Long, User>)factory.createUserRepository(new ValidatorUser());
+//                createRepository();
 
-        NetworkService service = new NetworkService(requestRepo, friendshipRepo, createRepository(), new ValidatorUser());
+        NetworkService service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser());
         controller.setService(service);
         stage.setTitle("SocialNetwork");
 //        stage.getIcons().add(new ImageMovieValidator(NetworkApp.class.getResourceAsStream("cinema-logo.png")));
         stage.show();
     }
 
-    private static PagingRepository<Long, User> createRepository() throws IOException {
-        Properties props = new Properties();
-        Validator<User> valUser = new ValidatorUser();
-        try (InputStream in = NetworkApp.class.getResourceAsStream("/config.properties")) {
-            props.load(in);
-        }
-        Repository<Long, User> repo = new RepositoryFactory(props).createUserRepository(valUser);
-        if (!(repo instanceof PagingRepository<Long, User> pagingRepo))
-            throw new IllegalStateException("Pagination requires repository.type=DATABASE");
-        return pagingRepo;
-    }
+//    private static PagingRepository<Long, User> createRepository() throws IOException {
+//        Properties props = new Properties();
+//        Validator<User> valUser = new ValidatorUser();
+//        try (InputStream in = NetworkApp.class.getResourceAsStream("/config.properties")) {
+//            props.load(in);
+//        }
+//        Repository<Long, User> repo = new RepositoryFactory(props).createUserRepository(valUser);
+//        if (!(repo instanceof PagingRepository<Long, User> pagingRepo))
+//            throw new IllegalStateException("Pagination requires repository.type=DATABASE");
+//        return pagingRepo;
+//    }
 }

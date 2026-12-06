@@ -12,6 +12,7 @@ public class SocialObservable {
     private final List<SocialObserver> observers = new ArrayList<>();
 
     public void addObserver(SocialObserver observer) {
+
         observers.add(observer);
     }
 

@@ -16,7 +16,7 @@
             <Region HBox.hgrow="ALWAYS"/>
              <Button text="+ Add user" styleClass="primary" onAction="#onAdd"/>
             <Button fx:id="updateButton" text="Edit" onAction="#onUpdate"/>
-<!--            <Button fx:id="deleteButton" text="Delete" styleClass="danger" onAction="#onDelete"/>-->
+            <Button fx:id="deleteButton" text="Delete" styleClass="danger" onAction="#onDelete"/>
         </HBox>
     </top>
     <center>
