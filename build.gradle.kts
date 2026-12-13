@@ -21,12 +21,16 @@ javafx {
 }
 
 dependencies {
-    // Use JUnit test framework.
-    testImplementation(libs.junit)
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockito:mockito-core:5.14.2")
 
     // This dependency is used by the application.
     implementation(libs.guava)
     implementation("org.postgresql:postgresql:42.7.14")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 application {

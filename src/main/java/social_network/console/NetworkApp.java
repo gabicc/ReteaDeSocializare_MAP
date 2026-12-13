@@ -14,6 +14,7 @@ import social_network.repo.FriendshipDbRepository;
 import social_network.repo.PagingRepository;
 import social_network.repo.RepositoryFactory;
 import social_network.service.NetworkService;
+import social_network.service.RaportService;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -45,6 +46,8 @@ public class NetworkApp extends Application{
 //                createRepository();
 
         NetworkService service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser());
+        RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
+        controller.setRaportService(raportService);
         controller.setService(service);
         stage.setTitle("SocialNetwork");
 //        stage.getIcons().add(new ImageMovieValidator(NetworkApp.class.getResourceAsStream("cinema-logo.png")));
