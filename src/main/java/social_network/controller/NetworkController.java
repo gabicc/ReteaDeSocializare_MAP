@@ -309,72 +309,24 @@ public class NetworkController extends SocialObserver {
         }
 
         try {
-            TextInputDialog fromDialog = new TextInputDialog();
-            fromDialog.setHeaderText("Data de început (yyyy-MM-ddTHH:mm)");
-            var fromInput = fromDialog.showAndWait();
-            if (fromInput.isEmpty()) return;
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/retea_socializare/reports-view.fxml")
+            );
 
-            TextInputDialog toDialog = new TextInputDialog();
-            toDialog.setHeaderText("Data de sfârșit (yyyy-MM-ddTHH:mm)");
-            var toInput = toDialog.showAndWait();
-            if (toInput.isEmpty()) return;
+            Stage dialog = new Stage();
+            dialog.setScene(new Scene(loader.load()));
 
-            TextInputDialog nDialog = new TextInputDialog("5");
-            nDialog.setHeaderText("Numărul de utilizatori pentru Top N");
-            var nInput = nDialog.showAndWait();
-            if (nInput.isEmpty()) return;
+            RaportController controller = loader.getController();
+            controller.setReportContext(raportService, currentUserId);
 
-            var from = java.time.LocalDateTime.parse(fromInput.get().trim());
-            var to = java.time.LocalDateTime.parse(toInput.get().trim());
-            int n = Integer.parseInt(nInput.get().trim());
-
-            StringBuilder text = new StringBuilder();
-            text.append("R1 — Istoric:\n");
-            raportService.istoric(currentUserId, from, to).forEach(item ->
-                    text.append(item.data()).append(" | ")
-                            .append(item.tip()).append(" | ")
-                            .append(item.celalaltUtilizator().getFirstName()).append(" ")
-                            .append(item.celalaltUtilizator().getLastName())
-                            .append(item.status() == null ? "" : " | " + item.status())
-                            .append('\n'));
-
-            text.append("\nR2 — Top utilizatori:\n");
-            raportService.topUtilizatori(n).forEach(item ->
-                    text.append(item.user().getFirstName()).append(" ")
-                            .append(item.user().getLastName())
-                            .append(" | prieteni: ").append(item.nrPrieteni()).append('\n'));
-
-            text.append("\nR3 — Sugestii:\n");
-            raportService.sugestii(currentUserId).forEach(item ->
-                    text.append(item.user().getFirstName()).append(" ")
-                            .append(item.user().getLastName())
-                            .append(" | prieteni comuni: ")
-                            .append(item.nrPrieteniComuni()).append('\n'));
-
-            text.append("\nR4 — Cereri pe status:\n");
-            raportService.cereriPeStatus(currentUserId).forEach(item ->
-                    text.append(item.status()).append(": ")
-                            .append(item.nrCereri()).append('\n'));
-
-            text.append("\nR4 — Prietenii pe lună:\n");
-            raportService.prieteniiPeLuna(currentUserId).forEach(item ->
-                    text.append(item.luna()).append(": ")
-                            .append(item.nrPrieteni()).append('\n'));
-
-            TextArea area = new TextArea(text.toString());
-            area.setEditable(false);
-            area.setWrapText(true);
-            area.setPrefSize(600, 450);
-
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Rapoarte");
-            alert.setHeaderText("Rapoarte pentru utilizatorul curent");
-            alert.getDialogPane().setContent(area);
-            alert.showAndWait();
-        } catch (IllegalArgumentException e) {
-            Alerts.error(userTable, "Date invalide", e.getMessage());
-        } catch (java.time.format.DateTimeParseException e) {
-            Alerts.error(userTable, "Format invalid", "Folosește formatul yyyy-MM-ddTHH:mm.");
+            Stage owner = (Stage) userTable.getScene().getWindow();
+            dialog.initOwner(owner);
+            dialog.initModality(Modality.WINDOW_MODAL);
+            dialog.setTitle("Rapoarte");
+            dialog.setResizable(true);
+            dialog.showAndWait();
+        } catch (IOException e) {
+            Alerts.error(userTable, "Rapoarte", "Nu s-a putut deschide fereastra: " + e.getMessage());
         }
     }
 

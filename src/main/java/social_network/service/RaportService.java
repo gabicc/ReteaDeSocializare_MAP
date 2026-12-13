@@ -4,10 +4,10 @@ import social_network.domain.CererePrietenie;
 import social_network.domain.Friendship;
 import social_network.domain.StatusEnum;
 import social_network.domain.User;
+import social_network.exceptions.RaportException;
 import social_network.repo.CererePrietenieDbRepository;
 import social_network.repo.FriendshipDbRepository;
 import social_network.repo.Repository;
-import social_network.repo.UserDbRepository;
 
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -34,15 +34,20 @@ public class RaportService {
             TipIstoric tip,
             User celalaltUtilizator,
             StatusEnum status
-    ) {}
+    ) {
+    }
 
-    public record UserStat(User user, long nrPrieteni) {}
+    public record UserStat(User user, long nrPrieteni) {
+    }
 
-    public record SugestiePrietenie(User user, long nrPrieteniComuni) {}
+    public record SugestiePrietenie(User user, long nrPrieteniComuni) {
+    }
 
-    public record CereriPeStatus(StatusEnum status, long nrCereri) {}
+    public record CereriPeStatus(StatusEnum status, long nrCereri) {
+    }
 
-    public record PrieteniiPeLuna(YearMonth luna, long nrPrieteni) {}
+    public record PrieteniiPeLuna(YearMonth luna, long nrPrieteni) {
+    }
 
     private final Repository<Long, User> userRepository;
     private final FriendshipDbRepository friendshipRepository;
@@ -63,43 +68,60 @@ public class RaportService {
     ) {
         validateUser(userId);
         if (from == null || to == null || from.isAfter(to)) {
-            throw new IllegalArgumentException("Perioada este invalida");
+            throw new RaportException("Perioada este invalida. Start de la " + from + " pana la " + to);
         }
 
         Map<Long, User> users = usersById();
         List<ElementIstoric> rezultat = new ArrayList<>();
 
-        for (Friendship friendship : friendshipRepository.findAll()) {
-            if (userId.equals(friendship.getId1()) || userId.equals(friendship.getId2())) {
-                if (inInterval(friendship.getDate(), from, to)) {
-                    Long otherId = userId.equals(friendship.getId1())
-                            ? friendship.getId2() : friendship.getId1();
-                    rezultat.add(new ElementIstoric(
-                            friendship.getDate(),
+//        for (Friendship friendship : friendshipRepository.findAllByIdWithInterval(userId, from, to)) {
+//            Long otherId = userId.equals(friendship.getId1())
+//                    ? friendship.getId2() : friendship.getId1();
+//            rezultat.add(new ElementIstoric(
+//                    friendship.getDate(),
+//                    TipIstoric.PRIETENIE,
+//                    findUser(users, otherId),
+//                    null
+//            ));
+//        }
+
+        var friendships = StreamSupport.stream(friendshipRepository.findAllByIdWithInterval(userId, from, to).spliterator(), false)
+                .map(fr -> {
+                    Long otherId = userId.equals(fr.getId1())
+                            ? fr.getId2() : fr.getId1();
+                    return new ElementIstoric(
+                            fr.getDate(),
                             TipIstoric.PRIETENIE,
                             findUser(users, otherId),
-                            null
-                    ));
-                }
-            }
-        }
+                            StatusEnum.APPROVED);
+                });
 
-        for (CererePrietenie request : requestRepository.findAll()) {
-            boolean sent = userId.equals(request.getFrom());
-            boolean received = userId.equals(request.getTo());
+//        for (CererePrietenie request : requestRepository.findAllByIdWithInterval(userId, from, to)) {
+//            boolean sent = userId.equals(request.getFrom());
+//            boolean received = userId.equals(request.getTo());
+//            Long otherId = sent ? request.getTo() : request.getFrom();
+//            rezultat.add(new ElementIstoric(
+//                    request.getDate(),
+//                    sent ? TipIstoric.CERERE_TRIMISA : TipIstoric.CERERE_PRIMITA,
+//                    findUser(users, otherId),
+//                    request.getStatus()
+//            ));
+        // }
 
-            if ((sent || received) && inInterval(request.getDate(), from, to)) {
-                Long otherId = sent ? request.getTo() : request.getFrom();
-                rezultat.add(new ElementIstoric(
-                        request.getDate(),
-                        sent ? TipIstoric.CERERE_TRIMISA : TipIstoric.CERERE_PRIMITA,
-                        findUser(users, otherId),
-                        request.getStatus()
-                ));
-            }
-        }
+        var requests = StreamSupport.stream(requestRepository.findAllByIdWithInterval(userId, from, to).spliterator(), false)
+                .map(req -> {
+                    boolean sent = userId.equals(req.getFrom());
+                    boolean received = userId.equals(req.getTo());
+                    Long otherId = sent ? req.getTo() : req.getFrom();
+                    return new ElementIstoric(
+                            req.getDate(),
+                            sent ? TipIstoric.CERERE_TRIMISA : TipIstoric.CERERE_PRIMITA,
+                            findUser(users, otherId),
+                            req.getStatus()
+                    );
+                });
 
-        return rezultat.stream()
+        return Stream.concat(friendships, requests)
                 .sorted(Comparator.comparing(ElementIstoric::data)
                         .thenComparing(ElementIstoric::tip))
                 .toList();
@@ -109,10 +131,10 @@ public class RaportService {
      * Top N utilizatori după numărul de prieteni; egalitățile se departajează după nume.
      */
     public List<UserStat> topUtilizatori(int n) {
-        if(n <= 0)
+        if (n <= 0)
             throw new IllegalArgumentException("n nu poate fi 0 sau negativ");
 
-        Long nr_users = StreamSupport.stream(userRepository.findAll().spliterator(), false).count();
+        //Long nr_users = StreamSupport.stream(userRepository.findAll().spliterator(), false).count();
         List<Friendship> friendshipList = StreamSupport.stream(friendshipRepository.findAll().spliterator(), false).toList();
         List<UserStat> user_nr_friends = StreamSupport.stream(userRepository.findAll().spliterator(), false)
                 .map(user -> new UserStat(user, friendshipList.stream()
@@ -121,8 +143,8 @@ public class RaportService {
                 )).sorted(Comparator.comparingLong(UserStat::nrPrieteni).reversed()
                         .thenComparing(stat -> stat.user().getLastName())
                         .thenComparing(stat -> stat.user().getFirstName()))
-                        .limit(n)
-                        .toList();
+                .limit(n)
+                .toList();
         return user_nr_friends;
     }
 
@@ -131,17 +153,24 @@ public class RaportService {
      */
     public List<SugestiePrietenie> sugestii(Long userId) {
         validateUser(userId);
-        Map<Long, Set<Long>> prieteni = friendsByUser();
+        Map<Long, Set<Long>> prieteni = getAllUsersWithFriendsMapping();
         Set<Long> prieteniDirecti = prieteni.getOrDefault(userId, Set.of());
         Map<Long, Long> comune = new HashMap<>();
 
-        for (Long prietenId : prieteniDirecti) {
-            for (Long candidatId : prieteni.getOrDefault(prietenId, Set.of())) {
-                if (!candidatId.equals(userId) && !prieteniDirecti.contains(candidatId)) {
-                    comune.merge(candidatId, 1L, Long::sum);
-                }
-            }
-        }
+//        for (Long prietenId : prieteniDirecti) {
+//            for (Long candidatId : prieteni.getOrDefault(prietenId, Set.of())) {
+//                if (!candidatId.equals(userId) && !prieteniDirecti.contains(candidatId)) {
+//                    comune.merge(candidatId, 1L, Long::sum);
+//                }
+//            }
+//        }
+
+        StreamSupport.stream(prieteniDirecti.spliterator(), false)
+                .forEach(prietenId -> {
+                    StreamSupport.stream(prieteni.getOrDefault(prietenId, Set.of()).spliterator(), false)
+                            .filter( cId -> !cId.equals(userId) && !prieteniDirecti.contains(cId))
+                            .forEach(cId -> comune.merge(cId, 1L, Long::sum));
+                });
 
         Map<Long, User> users = usersById();
         return comune.entrySet().stream()
@@ -168,11 +197,12 @@ public class RaportService {
             counts.put(status, 0L);
         }
 
-        for (CererePrietenie request : requestRepository.findAll()) {
-            if (userId.equals(request.getFrom()) || userId.equals(request.getTo())) {
-                counts.merge(request.getStatus(), 1L, Long::sum);
-            }
-        }
+//        for (CererePrietenie request : requestRepository.findAllById(userId)) {
+//            counts.merge(request.getStatus(), 1L, Long::sum);
+//        }
+
+        StreamSupport.stream(requestRepository.findAllById(userId).spliterator(), false)
+                .forEach(req -> counts.merge(req.getStatus(), 1L, Long::sum));
 
         return counts.entrySet().stream()
                 .map(entry -> new CereriPeStatus(entry.getKey(), entry.getValue()))
@@ -199,7 +229,7 @@ public class RaportService {
                 .toList();
     }
 
-    private Map<Long, Set<Long>> friendsByUser() {
+    private Map<Long, Set<Long>> getAllUsersWithFriendsMapping() {
         Map<Long, Set<Long>> result = new HashMap<>();
         for (Friendship friendship : friendshipRepository.findAll()) {
             result.computeIfAbsent(friendship.getId1(), ignored -> new HashSet<>())

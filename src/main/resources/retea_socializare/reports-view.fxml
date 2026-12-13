@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="social_network.controller.RaportController"
+            fx:id="root"
+            prefWidth="800" prefHeight="550">
+    <!--            stylesheets="@style.css"-->
+    <center>
+        <TabPane>
+            <tabs>
+                <Tab text = "R1 - Istoric" closable="false">
+                    <VBox spacing = "10" style = "-fx-padding: 12;">
+                        <HBox spacing = "10" alignment="CENTER_LEFT">
+                            <Label text = "De la:"/>
+                            <DatePicker fx:id = "fromDatePicker"/>
+                            <Label text = "Pana la:"/>
+                            <DatePicker fx:id = "toDatePicker"/>
+                            <Button text = "Genereaza" onAction="#onIstoric"/>
+                        </HBox>
+                        <ListView fx:id="istoricList"/>
+                    </VBox>
+                </Tab>
+
+                <Tab text="R2 — Top utilizatori" closable="false">
+                    <VBox spacing="10" style="-fx-padding: 12;">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Număr utilizatori:"/>
+                            <Spinner fx:id="topSpinner"/>
+                            <Button text="Generează" onAction="#onTop"/>
+                        </HBox>
+                        <ListView fx:id="topList"/>
+                    </VBox>
+                </Tab>
+
+                <Tab text="R3 — Sugestii" closable="false">
+                    <VBox spacing="10" style="-fx-padding: 12;">
+                        <Button text="Generează sugestii" onAction="#onSugestii"/>
+                        <ListView fx:id="sugestiiList"/>
+                    </VBox>
+                </Tab>
+
+                <Tab text="R4 — Statistici" closable="false">
+                    <VBox spacing="10" style="-fx-padding: 12;">
+                        <Button text="Generează statistici" onAction="#onStatistici"/>
+                        <HBox spacing="12">
+                            <PieChart fx:id="statusChart"
+                                      title="Cereri pe status"
+                                      animated="false"
+                                      prefWidth="360"/>
+                            <BarChart fx:id="monthlyChart"
+                                      title="Prietenii noi pe lună"
+                                      animated="false"
+                                      prefWidth="400">
+                                <xAxis>
+                                    <CategoryAxis label="Luna"/>
+                                </xAxis>
+                                <yAxis>
+                                    <NumberAxis label="Număr prietenii"/>
+                                </yAxis>
+                            </BarChart>
+                        </HBox>
+                    </VBox>
+                </Tab>
+
+            </tabs>
+        </TabPane>
+    </center>
+</BorderPane>

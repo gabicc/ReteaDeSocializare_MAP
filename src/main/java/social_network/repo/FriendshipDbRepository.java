@@ -45,16 +45,17 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
 
     @Override
     public Optional<Friendship> findOne(Tuple<Long, Long> id) {
-        if(id == null) {
+        if (id == null) {
             throw new IllegalArgumentException("ID nu poate fi null");
         }
         String sql = "SELECT id1, id2, friendships.friends_from FROM friendships WHERE id1 = ? AND id2 = ?";
-        try{
-          PreparedStatement statement = connection.prepareStatement(sql); {
-              statement.setLong(1, id.getX());
-              statement.setLong(2, id.getY());
-              ResultSet resSet = statement.executeQuery();
-              return resSet.next() ? Optional.of(fromRow(resSet)) : Optional.empty();
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            {
+                statement.setLong(1, id.getX());
+                statement.setLong(2, id.getY());
+                ResultSet resSet = statement.executeQuery();
+                return resSet.next() ? Optional.of(fromRow(resSet)) : Optional.empty();
             }
         } catch (SQLException e) {
             throw new RepoException("Eroare la findOne la friendships", e.getCause());
@@ -65,15 +66,40 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
     public Iterable<Friendship> findAll() {
         List<Friendship> friendship_list = new ArrayList<>();
         String sql = "SELECT id1, id2, friends_from FROM friendships ORDER BY id1, id2";
-        try{
-            PreparedStatement statement = connection.prepareStatement(sql); {
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            {
                 ResultSet resSet = statement.executeQuery();
-                while(resSet.next()) {
+                while (resSet.next()) {
                     friendship_list.add(fromRow(resSet));
                 }
                 return friendship_list;
             }
         } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RepoException("Eroare la findAll la frriendships", e.getCause());
+        }
+    }
+
+    public Iterable<Friendship> findAllByIdWithInterval(Long userId, LocalDateTime from, LocalDateTime to) {
+        List<Friendship> friendship_list = new ArrayList<>();
+        String sql = "SELECT id1, id2, friends_from FROM friendships " +
+                " WHERE id1 = ? OR id2 = ? AND friends_from >= ? AND friends_from <= ? " +
+                "ORDER BY id1, id2";
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setLong(1, userId);
+            statement.setLong(2, userId);
+            statement.setTimestamp(3, Timestamp.valueOf(from));
+            statement.setTimestamp(4, Timestamp.valueOf(to));
+            ResultSet resSet = statement.executeQuery();
+            while (resSet.next()) {
+                friendship_list.add(fromRow(resSet));
+            }
+            return friendship_list;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
             throw new RepoException("Eroare la findAll la frriendships", e.getCause());
         }
     }
@@ -83,15 +109,15 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
     TODO LocalDateTime -> Timestamp
     * */
     public Optional<Friendship> save(Friendship entity) {
-        if(entity == null) {
-            throw new  IllegalArgumentException("Entity nu poate fi null");
+        if (entity == null) {
+            throw new IllegalArgumentException("Entity nu poate fi null");
         }
         validator.validate(entity);
-        if(entity.getId() == null) {
+        if (entity.getId() == null) {
             throw new IllegalArgumentException("Id nu poate fi null");
         }
         String sql = "INSERT INTO friendships(id1, id2, friends_from) VALUES (?, ?, ?)";
-        try{
+        try {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setLong(1, entity.getId1());
             statement.setLong(2, entity.getId2());
@@ -114,11 +140,11 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
 
     @Override
     public Optional<Friendship> delete(Tuple<Long, Long> id) {
-        if(id == null) {
+        if (id == null) {
             throw new IllegalArgumentException("Id nu poate fi null");
         }
         String sql = "DELETE FROM friendships WHERE id1 = ? AND id2 = ? RETURNING id1, id2, friends_from";
-        try{
+        try {
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setLong(1, id.getX());
             statement.setLong(2, id.getY());
@@ -135,11 +161,11 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
     TODO LocalDateTime -> Timestamp
     * */
     public Optional<Friendship> update(Friendship entity) {
-        if(entity == null) {
+        if (entity == null) {
             throw new IllegalArgumentException("Entity nu poate fi null");
         }
         validator.validate(entity);
-        if(entity.getId() == null) {
+        if (entity.getId() == null) {
             throw new IllegalArgumentException("Id nu poate fi null");
         }
         String sql = "UPDATE friendships SET id1 = ?, id2 = ?, friends_from = ? WHERE id1 = ? AND id2 = ?";
@@ -171,10 +197,10 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
 
     private int countFriends(Long userId) throws SQLException {
         String sql = "SELECT COUNT(*) AS countFriends FROM friendships WHERE id1 = ? OR id2 = ?";
-        try(PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, userId);
             statement.setLong(2, userId);
-            try(ResultSet resSet = statement.executeQuery()) {
+            try (ResultSet resSet = statement.executeQuery()) {
                 resSet.next();
                 return resSet.getInt(1);
             }
@@ -188,13 +214,12 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
     }
 
     public Page<User> findFriendsOnPage(Long userId, Pageable pageable) {
-        try{
+        try {
             int totalNumberOfFriends = countFriends(userId);
             List<User> friendsOnPage;
-            if(totalNumberOfFriends > 0) {
+            if (totalNumberOfFriends > 0) {
                 friendsOnPage = findAllOnPageFriends(userId, connection, pageable);
-            }
-            else{
+            } else {
                 friendsOnPage = new ArrayList<>();
             }
             return new Page<>(friendsOnPage, totalNumberOfFriends);
@@ -203,7 +228,7 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
         }
     }
 
-    public List<User> findAllOnPageFriends(Long userId, Connection connection, Pageable pageable) throws SQLException{
+    public List<User> findAllOnPageFriends(Long userId, Connection connection, Pageable pageable) throws SQLException {
         List<User> friendsOnPage = new ArrayList<>();
         String sql = "SELECT u.id, u.first_name, u.last_name FROM friendships f" +
                 " JOIN users u ON u.id = CASE" +
@@ -217,11 +242,12 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
         statement.setLong(2, userId);
         statement.setLong(3, userId);
         statement.setInt(4, pageable.getPageSize());
-        statement.setInt(5, pageable.getPageNumber() * pageable.getPageSize());;
+        statement.setInt(5, pageable.getPageNumber() * pageable.getPageSize());
+        ;
 
         ResultSet resSet = statement.executeQuery();
 
-        while(resSet.next()) {
+        while (resSet.next()) {
             friendsOnPage.add(fromRowUser(resSet));
         }
         return friendsOnPage;

@@ -8,6 +8,7 @@ import social_network.exceptions.ApplicationFailureException;
 import social_network.exceptions.RepoException;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -61,6 +62,53 @@ public class CererePrietenieDbRepository implements Repository<Long, CererePriet
         String sql = "SELECT id, from_id, to_id, status, date FROM friend_requests ORDER BY id";
         try{
             PreparedStatement statement = connection.prepareStatement(sql);{
+                ResultSet resSet = statement.executeQuery();
+                while(resSet.next()) {
+                    requestsList.add(fromRow(resSet));
+                }
+                return requestsList;
+            }
+        } catch (SQLException e) {
+            throw new RepoException("Eroare la gasirea tuturor cererilor" + e.getCause());
+        }
+    }
+
+    public Iterable<CererePrietenie> findAllById(Long userId) {
+        List<CererePrietenie> requestsList = new ArrayList<>();
+        String sql = "SELECT id, from_id, to_id, status, date " +
+                "FROM friend_requests " +
+                "WHERE from_id = ? OR to_id = ? " +
+                "ORDER BY id";
+        try {
+            PreparedStatement statement = connection.prepareStatement(sql);
+            {
+                statement.setLong(1, userId);
+                statement.setLong(2, userId);
+
+                ResultSet resSet = statement.executeQuery();
+                while (resSet.next()) {
+                    requestsList.add(fromRow(resSet));
+                }
+                return requestsList;
+            }
+        } catch (SQLException e) {
+            throw new RepoException("Eroare la gasirea tuturor cererilor" + e.getCause());
+        }
+    }
+
+    public Iterable<CererePrietenie> findAllByIdWithInterval(Long userId, LocalDateTime from, LocalDateTime to) {
+        List<CererePrietenie> requestsList = new ArrayList<>();
+        String sql = "SELECT id, from_id, to_id, status, date " +
+                "FROM friend_requests " +
+                "WHERE (from_id = ? OR to_id = ?) AND date >= ? AND date <= ? " +
+                "ORDER BY id";
+        try{
+            PreparedStatement statement = connection.prepareStatement(sql);{
+                statement.setLong(1, userId);
+                statement.setLong(2, userId);
+                statement.setTimestamp(3, Timestamp.valueOf(from));
+                statement.setTimestamp(4, Timestamp.valueOf(to));
+
                 ResultSet resSet = statement.executeQuery();
                 while(resSet.next()) {
                     requestsList.add(fromRow(resSet));
