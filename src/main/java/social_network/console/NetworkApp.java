@@ -9,10 +9,7 @@ import social_network.domain.User;
 import social_network.domain.validators.ValidatorFriendship;
 import social_network.domain.validators.ValidatorRequest;
 import social_network.domain.validators.ValidatorUser;
-import social_network.repo.CererePrietenieDbRepository;
-import social_network.repo.FriendshipDbRepository;
-import social_network.repo.PagingRepository;
-import social_network.repo.RepositoryFactory;
+import social_network.repo.*;
 import social_network.service.NetworkService;
 import social_network.service.RaportService;
 
@@ -40,12 +37,13 @@ public class NetworkApp extends Application{
         Properties props = loadProperties();
         RepositoryFactory factory = new RepositoryFactory(props);
 
+        UserDbRepository userRepoDb = (UserDbRepository) factory.createUserRepository(new ValidatorUser());
         CererePrietenieDbRepository requestRepo = factory.createFriendRequestRepository(new ValidatorRequest());
         FriendshipDbRepository friendshipRepo = factory.createFriendshipDbRepository(new ValidatorFriendship());
         PagingRepository<Long, User> userRepo = (PagingRepository<Long, User>)factory.createUserRepository(new ValidatorUser());
 //                createRepository();
 
-        NetworkService service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser());
+        NetworkService service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser(), userRepoDb);
         RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
         controller.setRaportService(raportService);
         controller.setService(service);

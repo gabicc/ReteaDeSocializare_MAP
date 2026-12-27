@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.geometry.Insets?>
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="social_network.controller.LoginController"
+            prefHeight="400.0" prefWidth="600.0">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <padding><Insets bottom="16"/></padding>
+            <Label text = "Login" styleClass="title"/>
+        </HBox>
+    </top>
+    <center>
+        <VBox spacing="10">
+            <Label text = "Autentificare"/>
+            <TextField fx:id = "usernameField" promptText="Username"/>
+            <PasswordField fx:id = "passwordField" promptText="Parola"/>
+            <Label fx:id = "errorLabel"/>
+            <Button text="Login" onAction="#onLogin"/>
+        </VBox>
+    </center>
+
+</BorderPane>

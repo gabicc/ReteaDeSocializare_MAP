@@ -5,17 +5,23 @@ package social_network.domain;
 public class User extends Entity<Long> implements Comparable<User>{
     private String lastname;
     private String firstname;
+    private String username;
+    private String password;
 
-    public User(Long id, String nume, String prenume) {
+    public User(Long id, String nume, String prenume, String username, String password) {
         super(id);
         this.lastname = nume;
         this.firstname = prenume;
+        this.username = username;
+        this.password = password;
     }
 
-    public User(String nume, String prenume) {
+    public User(String nume, String prenume, String username, String password) {
         //super(id);
         this.lastname = nume;
         this.firstname = prenume;
+        this.username = username;
+        this.password = password;
     }
 
     public String getLastName() {
@@ -32,6 +38,22 @@ public class User extends Entity<Long> implements Comparable<User>{
 
     public void setFirtName(String firstName2) {
         this.firstname = firstName2;
+    }
+
+    public String getUsername() {
+        return this.username;
+    }
+
+    public String getPassword() {
+        return this.password;
+    }
+
+    public void setUsername(String newUsername){
+        this.username = newUsername;
+    }
+
+    public void setPassword(String newPassword) {
+        this.password = newPassword;
     }
 
     @Override

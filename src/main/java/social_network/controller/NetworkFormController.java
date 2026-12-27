@@ -16,6 +16,8 @@ import social_network.service.NetworkService;
 public class NetworkFormController {
     @FXML private TextField firstNameField;
     @FXML private TextField lastNameField;
+    @FXML private TextField usernameField;
+    @FXML private TextField passwordField;
 
     private NetworkService service;
     private User user;          // null = add mode
@@ -42,11 +44,13 @@ public class NetworkFormController {
     private void onSave() {
         String firstName = firstNameField.getText().trim();
         String lastName = lastNameField.getText().trim();
+        String username = usernameField.getText().trim();
+        String password = passwordField.getText().trim();
         User result;
         try {
             result = user == null
-                    ? service.addUser(firstName, lastName)
-                    : service.updateUser(user.getId(), firstName, lastName);
+                    ? service.addUser(firstName, lastName, username, password)
+                    : service.updateUser(user.getId(), firstName, lastName, username, password);
         } catch (ValidationException e) {
             showAlert(Alert.AlertType.ERROR, "Invalid user", String.join("\n", e.getMessage().split(";")));
             return;

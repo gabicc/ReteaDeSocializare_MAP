@@ -15,32 +15,26 @@ public class UserDbRepository implements PagingRepository<Long, User> {
     private Validator<User> validator;
     private final Connection connection;
     private Properties props;
-//    private final String username;
-//    private final String password;
 
 
     public UserDbRepository(Validator<User> validator, Properties props) {
         this.validator = validator;
         this.props = props;
-//        this.username = username;
-//        this.password = password;
+
         try {
             connection = DriverManager.getConnection(
-//                    "jdbc:postgresql://localhost:5432/socialnetwork",
                     props.getProperty("db.url"),
                     props.getProperty("db.user"),
                     props.getProperty("db.password")
-//                    "postgres",
-//                    "postgres"
             );
         } catch (SQLException e) {
-            //e.printStackTrace();
             throw new ApplicationFailureException("Unable to connect to database", e);
         }
     }
 
     public User fromRow(ResultSet row) throws SQLException {
-        User user = new User(row.getString("first_name"), row.getString("last_name"));
+        User user = new User(row.getString("first_name"), row.getString("last_name")
+                , row.getString("username"), row.getString("password"));
         user.setId(row.getLong("id"));
         return user;
     }
@@ -51,7 +45,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
         if(id == null) {
             throw new IllegalArgumentException("Id nu poate fi null");
         }
-        String sql = "SELECT id, first_name, last_name FROM users WHERE id = ?";
+        String sql = "SELECT id, first_name, last_name, username, password FROM users WHERE id = ?";
         try {
             PreparedStatement statement = connection.prepareStatement(sql); {
                 statement.setLong(1, id);
@@ -68,7 +62,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
     @Override
     public Iterable<User> findAll() {
         List<User> users =new ArrayList<>();
-        String sql = "SELECT id, first_name, last_name FROM users ORDER BY id";
+        String sql = "SELECT id, first_name, last_name, username, password FROM users ORDER BY id";
         try{
             PreparedStatement statement = connection.prepareStatement(sql); {
                 ResultSet resSet =statement.executeQuery();
@@ -91,11 +85,13 @@ public class UserDbRepository implements PagingRepository<Long, User> {
 //        if(entity.getId() == null) {
 //            throw new IllegalArgumentException("Id nu poate fi null");
 //        }
-        String sql = "INSERT INTO users(first_name, last_name) VALUES (?, ?)";
+        String sql = "INSERT INTO users(first_name, last_name, username, password) VALUES (?, ?, ?, ?)";
         try{
             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             statement.setString(1, entity.getFirstName());
             statement.setString(2, entity.getLastName());
+            statement.setString(3, entity.getUsername());
+            statement.setString(4, entity.getPassword());
 
             statement.executeUpdate();
 
@@ -118,7 +114,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
         if(id == null){
             throw new IllegalArgumentException("Id nu poate fi null");
         }
-        String sql = "DELETE FROM users WHERE id = ? RETURNING id, first_name, last_name";
+        String sql = "DELETE FROM users WHERE id = ? RETURNING id, first_name, last_name, username, password";
         try{
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setLong(1, id);
@@ -144,12 +140,14 @@ public class UserDbRepository implements PagingRepository<Long, User> {
         if(entity.getId() == null) {
             throw new IllegalArgumentException("Id nu poate fi null");
         }
-        String sql = "UPDATE users SET first_name = ?, last_name = ? WHERE id = ?";
+        String sql = "UPDATE users SET first_name = ?, last_name = ?, username = ?, password = ? WHERE id = ?";
         try{
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, entity.getFirstName());
             statement.setString(2, entity.getLastName());
-            statement.setLong(3, entity.getId());
+            statement.setString(3, entity.getUsername());
+            statement.setString(4, entity.getPassword());
+            statement.setLong(5, entity.getId());
             return statement.executeUpdate() == 0 ? Optional.of(entity) : Optional.empty();
         } catch (SQLException e) {
             throw new RepoException("Eroare la update user", e.getCause());
@@ -170,7 +168,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
 
     public List<User> findAllOnPage(Connection connection, Pageable pageable) throws SQLException {
         List<User> usersOnPage = new ArrayList<>();
-        String sql = "SELECT id, first_name, last_name FROM users ORDER BY id LIMIT ? OFFSET ?";
+        String sql = "SELECT id, first_name, last_name, username, password FROM users ORDER BY id LIMIT ? OFFSET ?";
         PreparedStatement statement = connection.prepareStatement(sql);
         statement.setInt(1, pageable.getPageSize());
         statement.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
@@ -215,7 +213,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
             throw new IllegalArgumentException("Cannot sort by: " + sort.field() + ". Allowed: " + SORT_COLUMNS.keySet());
         }
 
-        String sql = "SELECT id, first_name, last_name FROM users ORDER BY " +
+        String sql = "SELECT id, first_name, last_name, username, password FROM users ORDER BY " +
                 column + (sort.ascending() ? " ASC " : " DESC ") + "LIMIT ? OFFSET ?";
         try{//(connection) {
             int totalNumberOfUsers = count(connection);
@@ -226,7 +224,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
                 try(ResultSet resSet = statement.executeQuery()) {
                     while (resSet.next()) {
                         User u = new User(resSet.getString("first_name"),
-                                resSet.getString("last_name"));
+                                resSet.getString("last_name"), resSet.getString("username"), resSet.getString("password"));
                         u.setId(resSet.getLong("id"));
                         usersOnPage.add(u);
                     }
@@ -235,6 +233,24 @@ public class UserDbRepository implements PagingRepository<Long, User> {
             return new Page<>(usersOnPage, totalNumberOfUsers);
         } catch (SQLException e) {
             throw new RepoException("Sorted pagination failed", e);
+        }
+    }
+
+    public Optional<User> findByUsername(String usernameToFind) {
+        String sql = "SELECT * FROM users WHERE username = ?";
+        try{
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, usernameToFind);
+            ResultSet resSet = statement.executeQuery();
+            if(resSet.next()) {
+                User u = new User(resSet.getString("first_name"), resSet.getString("last_name")
+                        , resSet.getString("username"), resSet.getString("password"));
+                return Optional.of(u);
+            }
+            return Optional.empty();
+        }
+        catch (SQLException e){
+            throw new RepoException("Find by Username failed", e);
         }
     }
 }

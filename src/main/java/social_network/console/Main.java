@@ -277,8 +277,8 @@ public class Main {
                         System.out.print("Enter last name: ");
                         String lastnameToAdd = scanner.nextLine();
                         //long id = System.currentTimeMillis();
-                        User newUser = new User(lastnameToAdd, firstnameToAdd);
-                        main.network.addUser(newUser);
+                        //User newUser = new User(lastnameToAdd, firstnameToAdd);
+                        //main.network.addUser(newUser);
                         System.out.println("User added.");
                         break;
                     case "2":
@@ -297,8 +297,8 @@ public class Main {
                         System.out.print("Enter id user: ");
                         String idUser = scanner.nextLine();
                         long idToUpdate = Long.parseLong(idUser);
-                        User u = new User(idToUpdate, newFirstname, newLastname);
-                        main.network.updateUser(u);
+                        //User u = new User(idToUpdate, newFirstname, newLastname);
+                        //main.network.updateUser(u);
                         System.out.println("User updated.");
                         break;
                     case "4":

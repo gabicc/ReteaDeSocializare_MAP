@@ -14,27 +14,31 @@ import social_network.observable.SocialObservable;
 import social_network.repo.CererePrietenieDbRepository;
 import social_network.repo.FriendshipDbRepository;
 import social_network.repo.PagingRepository;
+import social_network.repo.UserDbRepository;
 import social_network.repo.util.Page;
 import social_network.repo.util.Pageable;
 import social_network.repo.util.Sort;
-import social_network.exceptions.ValidationException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class NetworkService extends SocialObservable {
+    private final UserDbRepository userReposDb;
     private final CererePrietenieDbRepository requestRepository;
     private final FriendshipDbRepository friendshipRepository;
     private final PagingRepository<Long, User> repository;
     private final Validator<User> validator;
 
-    public NetworkService(CererePrietenieDbRepository requestRepository, FriendshipDbRepository friendshipRepository, PagingRepository<Long, User> repository, Validator<User> validator) {
+    public NetworkService(CererePrietenieDbRepository requestRepository, FriendshipDbRepository friendshipRepository
+            , PagingRepository<Long, User> repository, Validator<User> validator, UserDbRepository userRepo) {
         this.repository = repository;
         this.validator = validator;
         this.requestRepository = requestRepository;
         this.friendshipRepository = friendshipRepository;
+        this.userReposDb = userRepo;
     }
 
     public Page<User> findAllOnPage(int pageNumber, int pageSize) {
@@ -48,8 +52,8 @@ public class NetworkService extends SocialObservable {
     /**
      * @throws social_network.exceptions.ValidationException if the user is not valid
      */
-    public User addUser(String firstName, String lastName) {
-        User user = new User(lastName, firstName);
+    public User addUser(String firstName, String lastName, String username, String password) {
+        User user = new User(lastName, firstName, username, password);
         validator.validate(user);
         repository.save(user);
         notify(new UserAddEvent(user));
@@ -60,8 +64,8 @@ public class NetworkService extends SocialObservable {
      * @throws social_network.exceptions.ValidationException if the new data is not valid
      * @throws IllegalArgumentException if there is no user with the given id
      */
-    public User updateUser(Long id, String firstName, String lastName) {
-        User user = new User(firstName, lastName);
+    public User updateUser(Long id, String firstName, String lastName, String username, String password) {
+        User user = new User(firstName, lastName, username, password);
         user.setId(id);
         validator.validate(user);
         if (repository.update(user).isPresent())
@@ -163,6 +167,15 @@ public class NetworkService extends SocialObservable {
         }
 
         notify(new FriendRequestEvent(request));
+    }
+
+    public User authentication(String username, String password) {
+        User userFind = userReposDb.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("Username sau parola incorecta"));
+        if(!password.equals(userFind.getPassword())){
+            throw new IllegalArgumentException("Username sau parola incorecta");
+        }
+        return userFind;
     }
 
     public List<User> getAllUsers() {

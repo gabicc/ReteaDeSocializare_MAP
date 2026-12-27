@@ -24,7 +24,7 @@ public class UserFileRepository extends AbstractFileRepository<Long, User> {
     @Override
     protected User extractEntity(String line) {
         String[] fields = line.split(";", -1);
-        User u = new User(Long.parseLong(fields[0]), fields[1], fields[2]);
+        User u = new User(Long.parseLong(fields[0]), fields[1], fields[2], fields[3], fields[4]);
         return u;
     }
 

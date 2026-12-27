@@ -14,6 +14,7 @@ import social_network.domain.validators.ValidatorUser;
 import social_network.repo.CererePrietenieDbRepository;
 import social_network.repo.FriendshipDbRepository;
 import social_network.repo.PagingRepository;
+import social_network.repo.UserDbRepository;
 import social_network.service.NetworkService;
 
 import java.time.LocalDateTime;
@@ -38,13 +39,16 @@ public class NetworkServiceTest {
     @Mock
     private PagingRepository<Long, User> userRepo;
 
+    @Mock
+    private UserDbRepository userRepoDb;
+
     private AutoCloseable mocks;
     private NetworkService service;
 
     @BeforeEach
     void setUp() {
         mocks = MockitoAnnotations.openMocks(this);
-        service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser());
+        service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser(), userRepoDb);
     }
 
     @AfterEach

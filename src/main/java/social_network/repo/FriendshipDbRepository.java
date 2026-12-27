@@ -208,7 +208,8 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
     }
 
     public User fromRowUser(ResultSet row) throws SQLException {
-        User user = new User(row.getString("first_name"), row.getString("last_name"));
+        User user = new User(row.getString("first_name"), row.getString("last_name")
+                , row.getString("username"), row.getString("password"));
         user.setId(row.getLong("id"));
         return user;
     }
@@ -230,7 +231,7 @@ public class FriendshipDbRepository implements Repository<Tuple<Long, Long>, Fri
 
     public List<User> findAllOnPageFriends(Long userId, Connection connection, Pageable pageable) throws SQLException {
         List<User> friendsOnPage = new ArrayList<>();
-        String sql = "SELECT u.id, u.first_name, u.last_name FROM friendships f" +
+        String sql = "SELECT u.id, u.first_name, u.last_name, u.username, u.password FROM friendships f" +
                 " JOIN users u ON u.id = CASE" +
                 " WHEN f.id1 = ? THEN f.id2 ELSE f.id1" +
                 " END " +
