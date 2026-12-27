@@ -15,11 +15,15 @@ public class UserDbRepository implements PagingRepository<Long, User> {
     private Validator<User> validator;
     private final Connection connection;
     private Properties props;
+//    private final String username;
+//    private final String password;
 
 
     public UserDbRepository(Validator<User> validator, Properties props) {
         this.validator = validator;
         this.props = props;
+//        this.username = username;
+//        this.password = password;
         try {
             connection = DriverManager.getConnection(
 //                    "jdbc:postgresql://localhost:5432/socialnetwork",

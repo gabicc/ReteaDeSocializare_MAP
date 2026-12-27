@@ -127,9 +127,7 @@ public class RaportService {
                 .toList();
     }
 
-    /**
-     * Top N utilizatori după numărul de prieteni; egalitățile se departajează după nume.
-     */
+
     public List<UserStat> topUtilizatori(int n) {
         if (n <= 0)
             throw new IllegalArgumentException("n nu poate fi 0 sau negativ");
@@ -148,9 +146,7 @@ public class RaportService {
         return user_nr_friends;
     }
 
-    /**
-     * Prietenii prietenilor, excluzând utilizatorul curent și prietenii existenți.
-     */
+
     public List<SugestiePrietenie> sugestii(Long userId) {
         validateUser(userId);
         Map<Long, Set<Long>> prieteni = getAllUsersWithFriendsMapping();
@@ -187,9 +183,7 @@ public class RaportService {
                 .toList();
     }
 
-    /**
-     * Numărul cererilor utilizatorului curent pentru fiecare status, inclusiv statusurile cu zero.
-     */
+
     public List<CereriPeStatus> cereriPeStatus(Long userId) {
         validateUser(userId);
         Map<StatusEnum, Long> counts = new EnumMap<>(StatusEnum.class);
@@ -209,9 +203,7 @@ public class RaportService {
                 .toList();
     }
 
-    /**
-     * Prieteniile utilizatorului curent grupate pe luna în care au fost create.
-     */
+
     public List<PrieteniiPeLuna> prieteniiPeLuna(Long userId) {
         validateUser(userId);
 

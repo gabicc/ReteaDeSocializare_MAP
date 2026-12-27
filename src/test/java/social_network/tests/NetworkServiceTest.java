@@ -58,7 +58,7 @@ public class NetworkServiceTest {
         when(userRepo.findOne(2L)).thenReturn(Optional.of(mock(User.class)));
         when(friendshipRepo.findAll()).thenReturn(List.of());
 
-        CererePrietenie existingRequest = new CererePrietenie(10L, 1L, 2L, StatusEnum.PENDING, LocalDateTime.now());
+        CererePrietenie existingRequest = new CererePrietenie(10L, 1L, 2L, StatusEnum.APPROVED, LocalDateTime.now());
 
         when(requestRepo.findAll()).thenReturn(List.of(existingRequest));
 
@@ -97,6 +97,22 @@ public class NetworkServiceTest {
         service.respondToRequest(10L, 2L, false);
 
         assertEquals(StatusEnum.REJECTED, request.getStatus());
+        verify(friendshipRepo, never()).save(any());
+    }
+
+    @Test
+    void respondingAsAnotherUserThrows() {
+        CererePrietenie request = new CererePrietenie(
+                10L, 1L, 2L, StatusEnum.PENDING, LocalDateTime.now()
+        );
+        when(requestRepo.findOne(10L)).thenReturn(Optional.of(request));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.respondToRequest(10L, 3L, true)
+        );
+
+        verify(requestRepo, never()).update(any());
         verify(friendshipRepo, never()).save(any());
     }
 }
