@@ -243,7 +243,7 @@ public class UserDbRepository implements PagingRepository<Long, User> {
             statement.setString(1, usernameToFind);
             ResultSet resSet = statement.executeQuery();
             if(resSet.next()) {
-                User u = new User(resSet.getString("first_name"), resSet.getString("last_name")
+                User u = new User(resSet.getLong("id"), resSet.getString("first_name"), resSet.getString("last_name")
                         , resSet.getString("username"), resSet.getString("password"));
                 return Optional.of(u);
             }

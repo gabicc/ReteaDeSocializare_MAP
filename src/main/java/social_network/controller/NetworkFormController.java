@@ -2,6 +2,7 @@ package social_network.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import social_network.domain.User;
@@ -17,7 +18,7 @@ public class NetworkFormController {
     @FXML private TextField firstNameField;
     @FXML private TextField lastNameField;
     @FXML private TextField usernameField;
-    @FXML private TextField passwordField;
+    @FXML private PasswordField passwordField;
 
     private NetworkService service;
     private User user;          // null = add mode
@@ -27,6 +28,8 @@ public class NetworkFormController {
         if(user != null) {
             firstNameField.setText(user.getFirstName());
             lastNameField.setText(user.getLastName());
+            usernameField.setText(user.getUsername());
+            passwordField.setText(user.getPassword());
         }
         this.service = service;
         this.user = user;

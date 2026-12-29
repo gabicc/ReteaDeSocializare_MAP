@@ -22,26 +22,28 @@
     </top>
     <center>
         <VBox spacing="10">
-            <TableView fx:id="userTable" prefHeight="220">
-                <placeholder><Label text="No users yet"/></placeholder>
-                <columns>
-                    <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="60"/>
-                    <TableColumn sortable="false" fx:id="firstNameColumn" text="FIRST NAME"/>
-                    <TableColumn sortable="false" fx:id="lastNameColumn" text="LAST NAME"/>
-                </columns>
-            </TableView>
+            <VBox fx:id="userListSection" spacing="10">
+                <TableView fx:id="userTable" prefHeight="220">
+                    <placeholder><Label text="No users yet"/></placeholder>
+                    <columns>
+                        <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="60"/>
+                        <TableColumn sortable="false" fx:id="firstNameColumn" text="FIRST NAME"/>
+                        <TableColumn sortable="false" fx:id="lastNameColumn" text="LAST NAME"/>
+                    </columns>
+                </TableView>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Button fx:id="previousButton" text="‹ Previous" onAction="#onPrevious"/>
-                <Label fx:id="pageLabel" styleClass="muted"/>
-                <Button fx:id="nextButton" text="Next ›" onAction="#onNext"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button fx:id="previousButton" text="‹ Previous" onAction="#onPrevious"/>
+                    <Label fx:id="pageLabel" styleClass="muted"/>
+                    <Button fx:id="nextButton" text="Next ›" onAction="#onNext"/>
 
-                <Region HBox.hgrow="ALWAYS"/>
+                    <Region HBox.hgrow="ALWAYS"/>
 
-                <Label text="Sort by" styleClass="muted"/>
-                <ComboBox fx:id="sortFieldBox" onAction="#onSortChanged"/>
-                <ComboBox fx:id="sortDirectionBox" onAction="#onSortChanged"/>
-            </HBox>
+                    <Label text="Sort by" styleClass="muted"/>
+                    <ComboBox fx:id="sortFieldBox" onAction="#onSortChanged"/>
+                    <ComboBox fx:id="sortDirectionBox" onAction="#onSortChanged"/>
+                </HBox>
+            </VBox>
 
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <Label fx:id="currentUserLabel" text="Selectează un utilizator"/>
@@ -87,11 +89,4 @@
             </TabPane>
         </VBox>
     </center>
-<!--    <bottom>-->
-<!--        <HBox spacing="10" alignment="CENTER_LEFT">-->
-<!--            <padding><Insets top="16"/></padding>-->
-<!--            -->
-<!--            -->
-<!--        </HBox>-->
-<!--    </bottom>-->
 </BorderPane>

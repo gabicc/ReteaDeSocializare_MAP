@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import social_network.controller.LoginController;
 import social_network.controller.NetworkController;
 import social_network.domain.User;
 import social_network.domain.validators.ValidatorFriendship;
@@ -31,24 +32,51 @@ public class NetworkApp extends Application{
 
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(NetworkApp.class.getResource("/retea_socializare/network-view.fxml")); // !!!
-        stage.setScene(new Scene(loader.load()));
-        NetworkController controller = loader.getController();
         Properties props = loadProperties();
         RepositoryFactory factory = new RepositoryFactory(props);
 
-        UserDbRepository userRepoDb = (UserDbRepository) factory.createUserRepository(new ValidatorUser());
-        CererePrietenieDbRepository requestRepo = factory.createFriendRequestRepository(new ValidatorRequest());
-        FriendshipDbRepository friendshipRepo = factory.createFriendshipDbRepository(new ValidatorFriendship());
-        PagingRepository<Long, User> userRepo = (PagingRepository<Long, User>)factory.createUserRepository(new ValidatorUser());
-//                createRepository();
+        UserDbRepository userRepoDb =
+                (UserDbRepository) factory.createUserRepository(new ValidatorUser());
+        PagingRepository<Long, User> userRepo = userRepoDb;
 
-        NetworkService service = new NetworkService(requestRepo, friendshipRepo, userRepo, new ValidatorUser(), userRepoDb);
-        RaportService raportService = new RaportService(userRepo, friendshipRepo, requestRepo);
-        controller.setRaportService(raportService);
-        controller.setService(service);
-        stage.setTitle("SocialNetwork");
-//        stage.getIcons().add(new ImageMovieValidator(NetworkApp.class.getResourceAsStream("cinema-logo.png")));
+        CererePrietenieDbRepository requestRepo =
+                factory.createFriendRequestRepository(new ValidatorRequest());
+        FriendshipDbRepository friendshipRepo =
+                factory.createFriendshipDbRepository(new ValidatorFriendship());
+
+        NetworkService service = new NetworkService(
+                requestRepo, friendshipRepo, userRepo, new ValidatorUser(), userRepoDb);
+        RaportService raportService =
+                new RaportService(userRepo, friendshipRepo, requestRepo);
+
+        FXMLLoader loginLoader = new FXMLLoader(
+                NetworkApp.class.getResource("/retea_socializare/login-view.fxml"));
+        stage.setScene(new Scene(loginLoader.load()));
+
+        LoginController loginController = loginLoader.getController();
+        loginController.setService(service);
+        loginController.setOnAuthenticated(user -> {
+            try {
+                FXMLLoader networkLoader = new FXMLLoader(
+                        NetworkApp.class.getResource("/retea_socializare/network-view.fxml"));
+                Scene networkScene = new Scene(networkLoader.load());
+
+                NetworkController controller = networkLoader.getController();
+                controller.setRaportService(raportService);
+                controller.setService(service);
+                controller.setAuthenticatedUser(user);
+
+                Stage networkStage = new Stage();
+                networkStage.setScene(networkScene);
+                networkStage.setTitle("Social Network - " + user.getFirstName() + " " + user.getLastName());
+                networkStage.show();
+            } catch (IOException e) {
+                throw new IllegalStateException(
+                        "Nu s-a putut deschide fereastra principală", e);
+            }
+        });
+
+        stage.setTitle("Autentificare");
         stage.show();
     }
 

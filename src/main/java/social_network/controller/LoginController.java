@@ -8,6 +8,8 @@ import social_network.domain.User;
 import social_network.exceptions.RepoException;
 import social_network.service.NetworkService;
 
+import java.util.function.Consumer;
+
 public class LoginController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
@@ -17,6 +19,12 @@ public class LoginController {
 
     public void setService(NetworkService service) {
         this.service = service;
+    }
+
+    private Consumer<User> onAuthenticated;
+
+    public void setOnAuthenticated(Consumer<User> onAuthenticated) {
+        this.onAuthenticated = onAuthenticated;
     }
 
     @FXML
@@ -33,13 +41,13 @@ public class LoginController {
             User authenticatedUser = service.authentication(username, password);
             errorLabel.setText("");
 
-            System.out.println("Autentificare reusita: " + authenticatedUser.getUsername());
+            onAuthenticated.accept(authenticatedUser);
         }
         catch (IllegalArgumentException e){
             errorLabel.setText(e.getMessage());
         }
         catch (RepoException e){
-            errorLabel.setText("Nu s-a putut verifiva eutentificarea in database");
+            errorLabel.setText("Nu s-a putut verifica autentificarea in database");
         }
 
     }

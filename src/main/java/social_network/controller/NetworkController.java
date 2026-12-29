@@ -8,6 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import social_network.domain.CererePrietenie;
@@ -59,6 +60,8 @@ public class NetworkController extends SocialObserver {
     @FXML private Label friendsPageLabel;
     @FXML private Button friendsPreviousButton;
     @FXML private Button friendsNextButton;
+
+    @FXML private VBox userListSection;
 
     private Long currentUserId;
     private int friendsPageNumber;
@@ -344,11 +347,26 @@ public class NetworkController extends SocialObserver {
             dialog.setTitle(title);
             dialog.setResizable(false);
             dialog.showAndWait();
-//            if (controller.isSaved())
-//                loadPage();
         } catch (IOException e) {
             Alerts.error(userTable, "Error", "Cannot open the form: " + e.getMessage());
         }
+    }
+
+    public void setAuthenticatedUser(User user) {
+        List<User> allUsers = service.getAllUsers();
+
+        for(int i = 0; i < allUsers.size(); i++) {
+            if(allUsers.get(i).getId().equals(user.getId())){
+                currentUserId = user.getId();
+                pageNumber = i/ PAGE_SIZE;
+                userListSection.setVisible(false);
+                userListSection.setManaged(false);
+                loadPage();
+                return;
+            }
+        }
+
+        throw new IllegalStateException("Utilizatorul autentificat nu exista in lista de utilizatori");
     }
 
     private void loadPage() {
