@@ -42,7 +42,7 @@ public class MessageDbRepository implements Repository<Long, Message> {
             throw new IllegalArgumentException("Id-ul mesajului nu poate fi null");
         }
         List<Message> result = queryMessages(
-                conversationSelect() + " WHERE m.id = ? GROUP BY m.id ORDER BY m.date",
+                conversationSelect + " WHERE m.id = ? GROUP BY m.id ORDER BY m.date",
                 id
         );
         return result.stream().findFirst();
@@ -51,15 +51,22 @@ public class MessageDbRepository implements Repository<Long, Message> {
     @Override
     public Iterable<Message> findAll() {
         return queryMessages(
-                conversationSelect() + " GROUP BY m.id ORDER BY m.date"
+                conversationSelect + " GROUP BY m.id ORDER BY m.date"
         );
     }
 
     public List<Message> findAllById(Long currentUserId) {
-        String sql = " WHERE m.from_id = ? OR r.to_id = ?" +
-                " ORDER BY m.date";
         return queryMessages(
-                conversationSelect() + sql, currentUserId, currentUserId
+                conversationSelect + "WHERE m.from_id = ? " +
+                        "   OR EXISTS ( " +
+                        "       SELECT 1 " +
+                        "       FROM public.message_recipients received " +
+                        "       WHERE received.message_id = m.id " +
+                        "         AND received.to_id = ? " +
+                        "   ) " +
+                        "GROUP BY m.id, m.from_id, m.text, m.date, m.reply_to\n" +
+                        "ORDER BY m.date"
+                , currentUserId, currentUserId
         );
     }
 
@@ -166,7 +173,7 @@ public class MessageDbRepository implements Repository<Long, Message> {
             throw new IllegalArgumentException("Trebuie selectați ambii utilizatori");
         }
 
-        String sql = conversationSelect() + """
+        String sql = conversationSelect + """
              WHERE EXISTS (
                  SELECT 1
                  FROM message_recipients target
@@ -181,14 +188,13 @@ public class MessageDbRepository implements Repository<Long, Message> {
         return queryMessages(sql, user1Id, user2Id, user2Id, user1Id);
     }
 
-    private String conversationSelect() {
-        return """
+    private static final String conversationSelect = """
             SELECT m.id, m.from_id, m.text, m.date, m.reply_to,
                    COALESCE(array_agg(r.to_id) FILTER (WHERE r.to_id IS NOT NULL), '{}') AS recipients
             FROM messages m
-            LEFT JOIN message_recipients r ON r.message_id = m.id
+            INNER JOIN message_recipients r ON r.message_id = m.id
             """;
-    }
+
 
     private List<Message> queryMessages(String sql, Long... parameters) {
         List<Message> messages = new ArrayList<>();
@@ -226,6 +232,7 @@ public class MessageDbRepository implements Repository<Long, Message> {
             }
             return messages;
         } catch (SQLException e) {
+            e.printStackTrace();
             throw new RepoException("Nu s-au putut citi mesajele", e);
         }
     }

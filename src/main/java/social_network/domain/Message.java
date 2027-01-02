@@ -6,23 +6,23 @@ import java.util.List;
 public class Message extends Entity<Long> {
     private final long fromId;
     private final List<Long> receivers;
-    private final String text;
+    private final String message;
     private final LocalDateTime date;
     private final Long replyToId;
 
-    public Message(Long id, long fromId, List<Long> receivers, String text,
+    public Message(Long id, long fromId, List<Long> receivers, String message,
                    LocalDateTime date, Long replyToId) {
         super(id);
         this.fromId = fromId;
         this.receivers = List.copyOf(receivers);
-        this.text = text;
+        this.message = message;
         this.date = date;
         this.replyToId = replyToId;
     }
 
     // Pentru un mesaj nou: ID-ul este generat de DB, iar reply-ul e null.
-    public Message(long fromId, List<Long> receivers, String text) {
-        this(null, fromId, receivers, text, LocalDateTime.now(), null);
+    public Message(long fromId, List<Long> receivers, String message) {
+        this(null, fromId, receivers, message, LocalDateTime.now(), null);
     }
 
     public Long getFromId() {
@@ -34,7 +34,7 @@ public class Message extends Entity<Long> {
     }
 
     public String getMessage() {
-        return text;
+        return message;
     }
 
     public LocalDateTime getDate() {
@@ -48,6 +48,6 @@ public class Message extends Entity<Long> {
     @Override
     public String toString() {
         return "Message{id=" + getId() + ", fromId=" + fromId + ", receivers=" + receivers
-                + ", text='" + text + "', date=" + date + ", replyToId=" + replyToId + '}';
+                + ", text='" + message + "', date=" + date + ", replyToId=" + replyToId + '}';
     }
 }

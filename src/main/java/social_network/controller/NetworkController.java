@@ -110,15 +110,6 @@ public class NetworkController extends SocialObserver {
         requestFromColumn.setCellValueFactory(new PropertyValueFactory<>("from"));
         requestDateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
 
-        // PENTRU MESSAGES
-        messageTable.setItems(messages);
-        idMessageColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        idFromColumn.setCellValueFactory(new PropertyValueFactory<>("idFrom"));
-        idReceiversColumn.setCellValueFactory(new PropertyValueFactory<>("idReceivers"));
-        messageColumn.setCellValueFactory(new PropertyValueFactory<>("message"));
-        dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
-        //idMessageColumn, idFromColumn, idReceiversColumn, messageColumn, dateColumn
-
         userTable.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldUser, selectedUser) -> {
                     currentUserId = selectedUser == null ? null : selectedUser.getId();
@@ -148,28 +139,18 @@ public class NetworkController extends SocialObserver {
                 }
         );
 
+        // PENTRU MESSAGES
         messageTable.setItems(messages);
+        idMessageColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        idFromColumn.setCellValueFactory(new PropertyValueFactory<>("fromId"));
+        idReceiversColumn.setCellValueFactory(new PropertyValueFactory<>("receivers"));
+        messageColumn.setCellValueFactory(new PropertyValueFactory<>("message"));
+        dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+        //idMessageColumn, idFromColumn, idReceiversColumn, messageColumn, dateColumn
 
         // PENTRU ListView CU LISTA DE ID LA PRIETENI
         sendToBox.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         // POT SELECTA MAI MULTE
-    }
-
-    private void loadMessagePage() {
-        try{
-            List<Message> allMessages = service.getAllMessages(currentUserId);
-
-
-            List<Long> allFriends = service.getAllUsers().stream()
-                    .filter(user -> service.areFriends(currentUserId, user.getId()))
-                    .map(User::getId)
-                    .toList();
-            sendToBox.getItems().setAll(allFriends);
-        } catch (RepoException e) {
-            Alerts.error(messageTable, "Eroare repository", e.getMessage());
-        } catch (IllegalArgumentException e) {
-            Alerts.error(messageTable, "Date invalide", e.getMessage());
-        }
     }
 
     private void loadRelationships() {
@@ -451,6 +432,24 @@ public class NetworkController extends SocialObserver {
         }
 
         throw new IllegalStateException("Utilizatorul autentificat nu exista in lista de utilizatori");
+    }
+
+    private void loadMessagePage() {
+        try{
+            List<Message> allMessages = service.getAllMessages(currentUserId);
+            messages.setAll(allMessages);
+
+
+            List<Long> allFriends = service.getAllUsers().stream()
+                    .filter(user -> service.areFriends(currentUserId, user.getId()))
+                    .map(User::getId)
+                    .toList();
+            sendToBox.getItems().setAll(allFriends);
+        } catch (RepoException e) {
+            Alerts.error(messageTable, "Eroare repository", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            Alerts.error(messageTable, "Date invalide", e.getMessage());
+        }
     }
 
     private void loadPage() {
