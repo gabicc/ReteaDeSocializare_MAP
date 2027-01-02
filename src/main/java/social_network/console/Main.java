@@ -357,7 +357,7 @@ public class Main {
                         System.out.println("Messages:");
                         for (Message message : messages) {
                             System.out.println("ID: " + message.getId() + ", From: " + message.getFromId() + ", To: "
-                                    + message.getToId() + ", Content: " + message.getMessage());
+                                    + message.getReceivers() + ", Content: " + message.getMessage());
                         }
                         break;
                     case "9":
@@ -390,14 +390,14 @@ public class Main {
                         System.out.print("Enter message: ");
                         String messageContent = scanner.nextLine();
 
-                        Message message = new Message(
-                                messageId,
-                                Math.toIntExact(senderId),
-                                Math.toIntExact(receiverId),
-                                messageContent
-                        );
+//                        Message message = new Message(
+//                                messageId,
+//                                Math.toIntExact(senderId),
+//                                Math.toIntExact(receiverId),
+//                                messageContent
+//                        );
 
-                        main.network.addMessage(message);
+                        //main.network.addMessage(message);
                         System.out.println("Message added.");
                         break;
 

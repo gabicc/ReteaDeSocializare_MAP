@@ -29,6 +29,7 @@ dependencies {
     // This dependency is used by the application.
     implementation(libs.guava)
     implementation("org.postgresql:postgresql:42.7.14")
+    implementation("org.controlsfx:controlsfx:11.2.2")
 }
 
 tasks.test {

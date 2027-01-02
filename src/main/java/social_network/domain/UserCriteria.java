@@ -1,8 +1,5 @@
 package social_network.domain;
 
-import social_network.repo.Network;
-
-import java.util.Set;
 import java.util.function.Predicate;
 
 public final class UserCriteria {

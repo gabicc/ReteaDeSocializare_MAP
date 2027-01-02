@@ -1,20 +1,14 @@
 package social_network.service;
 
 
-import social_network.domain.CererePrietenie;
-import social_network.domain.Friendship;
-import social_network.domain.StatusEnum;
-import social_network.domain.User;
+import social_network.domain.*;
 import social_network.domain.validators.Validator;
 import social_network.events.FriendRequestEvent;
 import social_network.events.UserAddEvent;
 import social_network.events.UserRemoveEvent;
 import social_network.events.UserUpdateEvent;
 import social_network.observable.SocialObservable;
-import social_network.repo.CererePrietenieDbRepository;
-import social_network.repo.FriendshipDbRepository;
-import social_network.repo.PagingRepository;
-import social_network.repo.UserDbRepository;
+import social_network.repo.*;
 import social_network.repo.util.Page;
 import social_network.repo.util.Pageable;
 import social_network.repo.util.Sort;
@@ -24,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.StreamSupport;
 
 public class NetworkService extends SocialObservable {
     private final UserDbRepository userReposDb;
@@ -31,14 +26,17 @@ public class NetworkService extends SocialObservable {
     private final FriendshipDbRepository friendshipRepository;
     private final PagingRepository<Long, User> repository;
     private final Validator<User> validator;
+    private final MessageDbRepository messageRepository;
 
     public NetworkService(CererePrietenieDbRepository requestRepository, FriendshipDbRepository friendshipRepository
-            , PagingRepository<Long, User> repository, Validator<User> validator, UserDbRepository userRepo) {
+            , PagingRepository<Long, User> repository, Validator<User> validator, UserDbRepository userRepo
+            , MessageDbRepository messageRepository) {
         this.repository = repository;
         this.validator = validator;
         this.requestRepository = requestRepository;
         this.friendshipRepository = friendshipRepository;
         this.userReposDb = userRepo;
+        this.messageRepository = messageRepository;
     }
 
     public Page<User> findAllOnPage(int pageNumber, int pageSize) {
@@ -182,5 +180,65 @@ public class NetworkService extends SocialObservable {
         List<User> result = new ArrayList<>();
         repository.findAll().forEach(result::add);
         return result;
+    }
+
+    public List<Message> getAllMessages(Long currentUserId){
+        List<Message> result = new ArrayList<>();
+        messageRepository.findAllById(currentUserId).forEach(result::add);
+
+        return result;
+    }
+
+    public Message sendMessage(Long fromId, List<Long> receiverIds,
+                               String text, Long replyToId) {
+        if (fromId == null || receiverIds == null || receiverIds.isEmpty()) {
+            throw new IllegalArgumentException("Expeditorul și destinatarii sunt obligatorii");
+        }
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("Mesajul nu poate fi gol");
+        }
+        if (receiverIds.contains(fromId)) {
+            throw new IllegalArgumentException("Nu poți trimite un mesaj către tine însuți");
+        }
+
+        for (Long receiverId : receiverIds) {
+            if (receiverId == null || !areFriends(fromId, receiverId)) {
+                throw new IllegalArgumentException("Mesajele pot fi trimise doar prietenilor");
+            }
+        }
+
+        if (replyToId != null && !messageRepository.wasReceivedBy(replyToId, fromId)) {
+            throw new IllegalArgumentException("Poți răspunde doar la un mesaj primit de tine");
+        }
+
+        Message message = new Message(fromId, receiverIds, text);
+        if (replyToId != null) {
+            message = new Message(null, fromId, receiverIds, text,
+                    LocalDateTime.now(), replyToId);
+        }
+
+        messageRepository.save(message);
+        return message;
+    }
+
+    public List<Message> getConversation(Long user1Id, Long user2Id) {
+        return messageRepository.getConversation(user1Id, user2Id);
+    }
+
+    public boolean areFriends(Long user1Id, Long user2Id) {
+//        return friendshipRepository.findAll()
+//                .stream().anyMatch(friendship ->
+//                (Objects.equals(friendship.getId1(), user1Id)
+//                        && Objects.equals(friendship.getId2(), user2Id))
+//                        || (Objects.equals(friendship.getId1(), user2Id)
+//                        && Objects.equals(friendship.getId2(), user1Id)));
+
+        return StreamSupport.stream(friendshipRepository.findAll().spliterator(), false)
+                .anyMatch(friendship ->
+                (Objects.equals(friendship.getId1(), user1Id)
+                        && Objects.equals(friendship.getId2(), user2Id))
+                        || (Objects.equals(friendship.getId1(), user2Id)
+                        && Objects.equals(friendship.getId2(), user1Id)));
+
     }
 }

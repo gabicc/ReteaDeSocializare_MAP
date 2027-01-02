@@ -23,7 +23,7 @@ public class Network extends SocialObservable {
     //private UserFileRepository userFileRepository = new UserFileRepository(validatorUser, "data/users.csv");
     //private FriendshipFileRepository friendshipFileRepository = new FriendshipFileRepository(validatorFriendship, "data/friendships.csv");
     //private MessageFileRepository messageFileRepository = new MessageFileRepository(validatorMessage, "data/messages.csv");
-    private Repository<Integer, Message> messageRepository;
+    private Repository<Long, Message> messageRepository;
     private final Repository<Long, User> userRepository;
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepository;
 
@@ -257,18 +257,18 @@ public class Network extends SocialObservable {
         return ms;
     }
 
-    public List<Message> userAllReceivedMessages(long id){
-        List<Message> ms = new ArrayList<Message>();
-//        for(Message m: messageRepository.findAll()) {
-//            if(m.getToId() == id) {
-//                ms.add(m);
-//            }
-//        }
-        Stream<Message> filtered = StreamSupport.stream(messageRepository.findAll().spliterator(), false)
-                .filter(m -> m.getToId() == id);
-        filtered.forEach(m -> ms.add(m));
-        return ms;
-    }
+//    public List<Message> userAllReceivedMessages(long id){
+//        List<Message> ms = new ArrayList<Message>();
+////        for(Message m: messageRepository.findAll()) {
+////            if(m.getToId() == id) {
+////                ms.add(m);
+////            }
+////        }
+//        Stream<Message> filtered = StreamSupport.stream(messageRepository.findAll().spliterator(), false)
+//                .filter(m -> m.getToId() == id);
+//        filtered.forEach(m -> ms.add(m));
+//        return ms;
+//    }
 
 //    public Set<Long> userAllFriendsIds(long id) {
 //        Set<Long> friends = new HashSet<>();

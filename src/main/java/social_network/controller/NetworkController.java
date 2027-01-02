@@ -12,6 +12,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import social_network.domain.CererePrietenie;
+import social_network.domain.Message;
 import social_network.domain.User;
 import social_network.events.SocialEvent;
 import social_network.exceptions.RepoException;
@@ -22,6 +23,7 @@ import social_network.service.NetworkService;
 import social_network.service.RaportService;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,6 +35,22 @@ public class NetworkController extends SocialObserver {
 
     private static final int PAGE_SIZE = 3;
     private final ObservableList<User> users = FXCollections.observableArrayList();
+
+    private final ObservableList<Message> messages = FXCollections.observableArrayList();
+
+    @FXML private TableView<Message> messageTable;
+    @FXML private TableColumn<Message, Long> idMessageColumn;
+    @FXML private TableColumn<Message, Long> idFromColumn;
+    @FXML private TableColumn<Message, List<Long>> idReceiversColumn;
+    @FXML private TableColumn<Message, String> messageColumn;
+    @FXML private TableColumn<Message, LocalDateTime> dateColumn;
+    @FXML private Button previousButtonMessages;
+    @FXML private Button nextButtonMessages;
+    @FXML private Label pageLabelMessages;
+    @FXML private Button addMessageButton;
+    @FXML private Button sendMessageButton;
+    @FXML private TextField messageTextField;
+    @FXML private ListView<Long> sendToBox;
 
     @FXML private TableView<User> userTable;
     @FXML private TableColumn<User, Long> idColumn;
@@ -71,6 +89,10 @@ public class NetworkController extends SocialObserver {
     private int pageNumber = 0;
     private int totalPages = 1;
 
+    private Long currentMessageId;
+    private int messagesPageNumber;
+    private int messagesTotalPages = 1;
+
     private RaportService raportService;
 
     @FXML
@@ -87,6 +109,15 @@ public class NetworkController extends SocialObserver {
         requestsTable.setItems(incomingRequests);
         requestFromColumn.setCellValueFactory(new PropertyValueFactory<>("from"));
         requestDateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+
+        // PENTRU MESSAGES
+        messageTable.setItems(messages);
+        idMessageColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
+        idFromColumn.setCellValueFactory(new PropertyValueFactory<>("idFrom"));
+        idReceiversColumn.setCellValueFactory(new PropertyValueFactory<>("idReceivers"));
+        messageColumn.setCellValueFactory(new PropertyValueFactory<>("message"));
+        dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+        //idMessageColumn, idFromColumn, idReceiversColumn, messageColumn, dateColumn
 
         userTable.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldUser, selectedUser) -> {
@@ -108,6 +139,37 @@ public class NetworkController extends SocialObserver {
         sortDirectionBox.getItems().setAll("Ascending", "Descending");
         sortDirectionBox.setValue("Ascending");
         sortDirectionBox.disableProperty().bind(sortFieldBox.valueProperty().isEqualTo("id"));
+
+        messageTable.getSelectionModel().selectedItemProperty().addListener(
+                (observable, oldMessage, selectedMessage) -> {
+                    currentMessageId = selectedMessage == null ? null : selectedMessage.getId();
+                    messagesPageNumber = 0;
+                    loadRelationships();
+                }
+        );
+
+        messageTable.setItems(messages);
+
+        // PENTRU ListView CU LISTA DE ID LA PRIETENI
+        sendToBox.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        // POT SELECTA MAI MULTE
+    }
+
+    private void loadMessagePage() {
+        try{
+            List<Message> allMessages = service.getAllMessages(currentUserId);
+
+
+            List<Long> allFriends = service.getAllUsers().stream()
+                    .filter(user -> service.areFriends(currentUserId, user.getId()))
+                    .map(User::getId)
+                    .toList();
+            sendToBox.getItems().setAll(allFriends);
+        } catch (RepoException e) {
+            Alerts.error(messageTable, "Eroare repository", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            Alerts.error(messageTable, "Date invalide", e.getMessage());
+        }
     }
 
     private void loadRelationships() {
@@ -116,6 +178,9 @@ public class NetworkController extends SocialObserver {
             friends.clear();
             incomingRequests.clear();
             inviteeBox.getItems().clear();
+
+            sendToBox.getItems().clear();
+
             friendsPageLabel.setText("Page 0 / 0");
             friendsPreviousButton.setDisable(true);
             friendsNextButton.setDisable(true);
@@ -261,13 +326,32 @@ public class NetworkController extends SocialObserver {
     }
 
     @FXML
+    private void onPreviousMessages() {
+        // TODO onPreviousMessages
+    }
+
+    @FXML
+    private void onNextMessages() {
+        // TODO onNextMessages
+    }
+
+    @FXML
+    public void onAddMessage() {
+        // TODO onAddMessage
+    }
+
+    @FXML
+    public void onSendMessage(){
+        // TODO onSendMessage
+    }
+
+    @FXML
     private void onPrevious() {
         if(pageNumber > 0) {
             pageNumber -= 1;
         }
 
         loadPage();
-        // TODO 1: go to the previous page (update pageNumber, then reload the table using loadPage())
     }
 
     @FXML
@@ -277,7 +361,6 @@ public class NetworkController extends SocialObserver {
         }
 
         loadPage();
-        // TODO 2: go to the next page (update pageNumber, then reload the table using loadPage())
     }
 
     @FXML
@@ -362,6 +445,7 @@ public class NetworkController extends SocialObserver {
                 userListSection.setVisible(false);
                 userListSection.setManaged(false);
                 loadPage();
+                loadMessagePage();
                 return;
             }
         }

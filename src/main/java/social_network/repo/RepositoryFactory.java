@@ -60,7 +60,7 @@ public class RepositoryFactory {
     }
 
     //TODO same as above
-    public Repository<Integer, Message> createMessageRepository(Validator<Message> validator) {
+    public Repository<Long, Message> createMessageRepository(Validator<Message> validator) {
         if("MEMORY".equals(repoType)) {
             return new InMemoryRepository<>(validator);
         }
@@ -71,7 +71,16 @@ public class RepositoryFactory {
 
         else if("DATABASE".equals(repoType)) {
             //throw new UnsupportedOperationException("Repo type DATABASE not implemented");
-            return new MessageDbRepository();
+            return new MessageDbRepository(validator, props);
+        }
+        else{
+            throw new UnsupportedOperationException("This repo type doesn't exist: " + repoType);
+        }
+    }
+
+    public MessageDbRepository createMessageDbRepository(Validator<Message> validator) {
+        if("DATABASE".equals(repoType)) {
+            return new MessageDbRepository(validator, props);
         }
         else{
             throw new UnsupportedOperationException("This repo type doesn't exist: " + repoType);

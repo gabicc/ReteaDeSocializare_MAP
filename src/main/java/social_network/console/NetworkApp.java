@@ -8,6 +8,7 @@ import social_network.controller.LoginController;
 import social_network.controller.NetworkController;
 import social_network.domain.User;
 import social_network.domain.validators.ValidatorFriendship;
+import social_network.domain.validators.ValidatorMessage;
 import social_network.domain.validators.ValidatorRequest;
 import social_network.domain.validators.ValidatorUser;
 import social_network.repo.*;
@@ -44,8 +45,11 @@ public class NetworkApp extends Application{
         FriendshipDbRepository friendshipRepo =
                 factory.createFriendshipDbRepository(new ValidatorFriendship());
 
+        MessageDbRepository messageDbRepository =
+                factory.createMessageDbRepository(new ValidatorMessage());
+
         NetworkService service = new NetworkService(
-                requestRepo, friendshipRepo, userRepo, new ValidatorUser(), userRepoDb);
+                requestRepo, friendshipRepo, userRepo, new ValidatorUser(), userRepoDb, messageDbRepository);
         RaportService raportService =
                 new RaportService(userRepo, friendshipRepo, requestRepo);
 

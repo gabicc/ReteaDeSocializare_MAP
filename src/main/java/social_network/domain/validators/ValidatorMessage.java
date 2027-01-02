@@ -10,7 +10,7 @@ public class ValidatorMessage implements Validator<Message>{
     }
 
     private final Validator<Message> validator = ms -> {
-        if(ms.getFromId().equals(ms.getToId())) {
+        if(ms.getReceivers().contains(ms.getFromId())) {
             throw new IllegalArgumentException("The sender and receiver cannot be the same person");
         }
     };

@@ -5,7 +5,7 @@ import social_network.domain.validators.Validator;
 /**
  * Text file repository for users; one user per line, with the format id;firstName;lastName
  */
-public class MessageFileRepository extends AbstractFileRepository<Integer, Message> {
+public class MessageFileRepository extends AbstractFileRepository<Long, Message> {
 
     /**
      *
@@ -23,9 +23,10 @@ public class MessageFileRepository extends AbstractFileRepository<Integer, Messa
      */
     @Override
     protected Message extractEntity(String line) {
-        String[] fields = line.split(";", -1);
-        Message f = new Message(Integer.parseInt(fields[0]), Long.parseLong(fields[1]), Long.parseLong(fields[2]), fields[3]);
-        return f;
+        //String[] fields = line.split(";", -1);
+        throw new UnsupportedOperationException("Unsupported file for new message type");
+        //Message f = new Message(Long.parseLong(fields[0]), Long.parseLong(fields[1]), Long.parseLong(fields[2]), fields[3]);
+        //return f;
     }
 
     /**
@@ -35,6 +36,7 @@ public class MessageFileRepository extends AbstractFileRepository<Integer, Messa
      */
     @Override
     protected String createEntityAsString(Message f) {
-        return f.getId() + ";" + f.getFromId() + ";" + f.getToId() + ";" + f.getMessage();
+        throw new UnsupportedOperationException("Unsupported file for new message type");
+        //return f.getId() + ";" + f.getFromId() + ";" + f.getToId() + ";" + f.getMessage();
     }
 }
