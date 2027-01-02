@@ -22,8 +22,11 @@
     </top>
     <center>
         <VBox spacing="10">
-            <VBox fx:id="userListSection" spacing="10">
-                <TableView fx:id="userTable" prefHeight="220">
+            <VBox fx:id="userListSection" spacing="10" VBox.vgrow="ALWAYS">
+                <TableView fx:id="userTable" prefHeight="220" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                    </columnResizePolicy>
                     <placeholder><Label text="No users yet"/></placeholder>
                     <columns>
                         <TableColumn sortable="false" fx:id="idColumn" text="ID" prefWidth="60"/>
@@ -52,10 +55,13 @@
                 <Button text="Trimite invitație" onAction="#onSendRequest"/>
             </HBox>
 
-            <TabPane prefHeight="240">
+            <TabPane prefHeight="240" VBox.vgrow="ALWAYS">
                 <Tab text="Prieteni" closable="false">
                     <VBox spacing="6">
-                        <TableView fx:id="friendsTable">
+                        <TableView fx:id="friendsTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
                             <columns>
                                 <TableColumn fx:id="friendIdColumn" text="ID"/>
                                 <TableColumn fx:id="friendFirstNameColumn" text="FIRST NAME"/>
@@ -74,7 +80,10 @@
 
                 <Tab text="Cereri primite" closable="false">
                     <VBox spacing="6">
-                        <TableView fx:id="requestsTable">
+                        <TableView fx:id="requestsTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
                             <columns>
                                 <TableColumn fx:id="requestFromColumn" text="FROM USER ID"/>
                                 <TableColumn fx:id="requestDateColumn" text="DATE"/>
@@ -87,46 +96,45 @@
                     </VBox>
                 </Tab>
             </TabPane>
+
+            <HBox spacing="10" VBox.vgrow="ALWAYS">
+                <VBox spacing="6" HBox.hgrow="ALWAYS">
+                    <Label text="Messages"/>
+                    <TableView fx:id="messageTable" prefHeight="220" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                        <placeholder><Label text="No messages yet"/></placeholder>
+                        <columns>
+                            <TableColumn sortable="false" fx:id="idMessageColumn" text="ID" prefWidth="60"/>
+                            <TableColumn sortable="false" fx:id="idFromColumn" text="From" prefWidth="60"/>
+                            <TableColumn sortable="false" fx:id="idReceiversColumn" text="Receivers" prefWidth="100"/>
+                            <TableColumn sortable="false" fx:id="messageColumn" text="Message"/>
+                            <TableColumn sortable="false" fx:id="dateColumn" text="Date" prefWidth="150"/>
+                        </columns>
+                    </TableView>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button fx:id="previousButtonMessages" text="‹ Previous" onAction="#onPreviousMessages"/>
+                        <Label fx:id="pageLabelMessages" styleClass="muted"/>
+                        <Button fx:id="nextButtonMessages" text="Next ›" onAction="#onNextMessages"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="10" prefWidth="260" HBox.hgrow="ALWAYS">
+                    <Button fx:id="addMessageButton" text="+ Message" onAction="#onAddMessage"
+                            maxWidth="Infinity"/>
+                    <HBox spacing="6">
+                        <Label text="Message:"/>
+                        <TextField fx:id="messageTextField" promptText="Enter message"
+                                   HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <ListView fx:id="sendToBox" prefHeight="120" VBox.vgrow="ALWAYS"/>
+                    <Button fx:id="sendMessageButton" text="Send" onAction="#onSendMessage"
+                            maxWidth="Infinity"/>
+                </VBox>
+            </HBox>
         </VBox>
     </center>
-    <bottom>
-        <HBox spacing="10" alignment="CENTER_LEFT">
-            <VBox>
-                <Label text = "Messages"/>
-
-                <TableView fx:id="messageTable" prefHeight="220">
-                    <placeholder><Label text="No messages yet"/></placeholder>
-                    <columns>
-                        <TableColumn sortable = "false" fx:id = "idMessageColumn" text = "ID" prefWidth="60"/>
-                        <TableColumn sortable = "false" fx:id = "idFromColumn" text = "From" prefWidth="60"/>
-                        <TableColumn sortable = "false" fx:id = "idReceiversColumn" text = "Receivers" prefWidth="60"/>
-                        <TableColumn sortable = "false" fx:id = "messageColumn" text = "Message"/>
-                        <TableColumn sortable = "false" fx:id = "dateColumn" text = "Date" prefWidth="60"/>
-                    </columns>
-                </TableView>
-
-                <HBox spacing="10" alignment="CENTER_LEFT">
-                    <Button fx:id="previousButtonMessages" text="‹ Previous" onAction="#onPreviousMessages"/>
-                    <Label fx:id="pageLabelMessages" styleClass="muted"/>
-                    <Button fx:id="nextButtonMessages" text="Next ›" onAction="#onNextMessages"/>
-                </HBox>
-            </VBox>
-
-            <VBox>
-                <VBox spacing="10">
-                    <VBox spacing="10" alignment="CENTER_RIGHT">
-                        <Button fx:id="addMessageButton" text="+ Message" onAction="#onAddMessage"/>
-                        <HBox>
-                            <Label text="Message: "/>
-                            <TextField fx:id="messageTextField" promptText="Enter message: "/>
-                        </HBox>
-                        <ListView fx:id="sendToBox" prefHeight="120"/>
-                        <Button fx:id="sendMessageButton" text="Send" onAction="#onSendMessage"/>
-                    </VBox>
-                </VBox>
-            </VBox>
-        </HBox>
-    </bottom>
 </BorderPane>
 
 <!--        @FXML private TableView<Message> messageTable;-->
